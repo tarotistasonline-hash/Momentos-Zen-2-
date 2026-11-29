@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Sparkles, Waves, Compass, Activity, Volume2, ShieldAlert } from "lucide-react";
 
+import type { AppLanguage } from "../dictionary";
+
 interface ZenVisualizerProps {
-  language: "es" | "en" | "pt";
+  language: AppLanguage;
   soundRain: boolean;
   soundWaves: boolean;
   soundBowl: boolean;
@@ -123,7 +125,18 @@ export function ZenVisualizer({
   const [dimensions, setDimensions] = useState({ width: 300, height: 220 });
 
   // Translation dictionary internal to the component to avoid editing global types
-  const localDict = {
+  const localDict: Record<AppLanguage, {
+    title: string;
+    subtitle: string;
+    modeLabel: string;
+    mandala: string;
+    waves: string;
+    particles: string;
+    sensitivity: string;
+    syncBreathe: string;
+    activeSounds: string;
+    noSounds: string;
+  }> = {
     es: {
       title: "Visualizador Zen",
       subtitle: "Geometría sagrada que vibra al ritmo de tus sonidos y respiración.",
@@ -159,10 +172,46 @@ export function ZenVisualizer({
       syncBreathe: "Sincronizar Respiração",
       activeSounds: "Canais de Energia Ativos",
       noSounds: "Ative sons ambientais abaixo para iniciar o movimento sagrado."
+    },
+    de: {
+      title: "Zen-Visualisierer",
+      subtitle: "Heilige Geometrie, die im Rhythmus deiner Klänge und deines Atems schwingt.",
+      modeLabel: "Kunstmodus",
+      mandala: "Heiliges Mandala",
+      waves: "Fließende Wellen",
+      particles: "Sternenorbit",
+      sensitivity: "Empfindlichkeit",
+      syncBreathe: "Atem synchronisieren",
+      activeSounds: "Aktive Energiekanäle",
+      noSounds: "Aktiviere unten Umgebungsgeräusche für die heilige Bewegung."
+    },
+    fr: {
+      title: "Visualiseur Zen",
+      subtitle: "Géométrie sacrée vibrant au rythme de vos sons et de votre respiration.",
+      modeLabel: "Mode Visuel",
+      mandala: "Mandala Sacré",
+      waves: "Ondes Fluides",
+      particles: "Orbite Stellaire",
+      sensitivity: "Sensibilité",
+      syncBreathe: "Synchroniser le Souffle",
+      activeSounds: "Canaux d'Énergie Actifs",
+      noSounds: "Activez les sons ambiants ci-dessous pour éveiller le mouvement sacré."
+    },
+    zh: {
+      title: "禅意能量视觉",
+      subtitle: "随自然声景与呼吸节律共振的神圣几何。",
+      modeLabel: "视觉模式",
+      mandala: "神圣曼陀罗",
+      waves: "流动声波",
+      particles: "星辰轨迹",
+      sensitivity: "灵敏度",
+      syncBreathe: "同步呼吸律动",
+      activeSounds: "已开启的能量声道",
+      noSounds: "在下方开启自然声景即可激活神圣几何律动。"
     }
   };
 
-  const t = localDict[language];
+  const t = localDict[language] || localDict.es;
 
   // Observe container size to adapt canvas resolution
   useEffect(() => {
@@ -778,7 +827,7 @@ export function ZenVisualizer({
         </div>
         <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400">
           <Sparkles className="w-3 h-3" />
-          {language === "en" ? "ACTIVE" : language === "pt" ? "ATIVO" : "ACTIVO"}
+          {language === "en" ? "ACTIVE" : language === "pt" ? "ATIVO" : language === "de" ? "AKTIV" : language === "fr" ? "ACTIF" : language === "zh" ? "已激活" : "ACTIVO"}
         </span>
       </div>
 
@@ -831,7 +880,7 @@ export function ZenVisualizer({
               }`}
             >
               <Waves className="w-3.5 h-3.5" />
-              <span>{language === "en" ? "Waves" : "Ondas"}</span>
+              <span>{language === "en" ? "Waves" : language === "fr" ? "Ondes" : language === "zh" ? "声波" : language === "de" ? "Wellen" : "Ondas"}</span>
             </button>
             <button
               onClick={() => setMode("particles")}
@@ -842,7 +891,7 @@ export function ZenVisualizer({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === "en" ? "Orbit" : "Órbita"}</span>
+              <span>{language === "en" ? "Orbit" : language === "fr" ? "Orbite" : language === "zh" ? "星轨" : "Órbita"}</span>
             </button>
           </div>
         </div>

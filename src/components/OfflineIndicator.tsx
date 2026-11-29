@@ -18,6 +18,10 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ language = "
       ? "Modo Offline — Leituras e Música Zen continuam ativos localmente."
       : language === "de"
       ? "Offline-Modus — Lesungen & Zen-Musik sind lokal aktiv."
+      : language === "fr"
+      ? "Mode Hors Ligne — Les lectures et la musique zen restent actives localement."
+      : language === "zh"
+      ? "离线模式 — 灵性解读与禅意音乐仍可在本地正常使用。"
       : "Modo Offline — Las lecturas y la música zen siguen activas sin conexión.";
 
   return (

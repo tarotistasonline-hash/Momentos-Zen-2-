@@ -29,8 +29,10 @@ interface AstralJourney {
   date: string;
 }
 
+import type { AppLanguage } from "../dictionary";
+
 interface AstralTravelProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
   showToast: (message: string, type?: "success" | "info" | "warning") => void;
 }
 
@@ -146,6 +148,60 @@ const TRANSLATIONS = {
     intentFree: "🌌 Freie Erkundung & Astralflug",
     intentShield: "🛡️ Stärkung des Auratrommelschilds",
     intentAkasha: "🔮 Sternenweisheit kanalisieren"
+  },
+  fr: {
+    title: "Voyages Astraux",
+    subtitle: "Accordez votre corps subtil et projetez votre conscience sereinement vers d'autres plans lumineux.",
+    intentLabel: "Intention du Voyage Astral",
+    intentSelectPlaceholder: "Choisissez l'orientation de votre projection...",
+    tuneBtn: "Accorder la Fréquence Astrale",
+    tuning: "Harmonisation de la résonance vibratoire...",
+    historyTitle: "Journal des Projections Astrales",
+    noJourneys: "Aucune projection préparée pour le moment. Choisissez une intention pour accorder votre fréquence subtile.",
+    savedSuccess: "Harmonisation enregistrée dans votre Journal Astral !",
+    deleteConfirm: "Voulez-vous supprimer définitivement cette entrée de votre journal astral ?",
+    backBtn: "Retour au Journal Astral",
+    frequency: "Fréquence d'Accordage",
+    anchor: "Ancrage Vibratoire",
+    mantra: "Mantra de Sécurité & Lucidité",
+    guidedJourney: "Guide de Sortie Consciente",
+    destination: "Destination Planaire Suggérée",
+    guardiansMessage: "Message des Gardiens du Seuil",
+    shareText: "Partager",
+    anonymousNote: "Note du Cosmos : Vos expériences et accordages restent privés dans votre navigateur.",
+    intentHealing: "💚 Temples de Guérison Astrale",
+    intentRecords: "📚 Archives Cosmiques",
+    intentGuides: "👼 Rencontrer vos Guides Spirituels",
+    intentFree: "🌌 Exploration Libre & Vol Astral",
+    intentShield: "🛡️ Renforcement du Bouclier Aurique",
+    intentAkasha: "🔮 Sagesse Stellaire"
+  },
+  zh: {
+    title: "星体投射与灵游引导",
+    subtitle: "调频你的精微能量体，在安全与清明觉知中探索高维光之圣殿。",
+    intentLabel: "星界探索意图",
+    intentSelectPlaceholder: "选择此次意识投射的频率方向...",
+    tuneBtn: "校准星界频率",
+    tuning: "正在校准精微振动共振……",
+    historyTitle: "星界探索日志",
+    noJourneys: "你尚未准备过星界调频记录。选择一个探索意图，开启安全清明的调频之旅。",
+    savedSuccess: "星界调频记录已保存至日志！",
+    deleteConfirm: "确定要永久删除这条星界调频记录吗？",
+    backBtn: "返回星界日志",
+    frequency: "调频振动频率",
+    anchor: "安全能量锚点",
+    mantra: "清明与保护真言",
+    guidedJourney: "意识出体冥想引导",
+    destination: "推荐探索维度",
+    guardiansMessage: "门槛守护者讯息",
+    shareText: "分享调频",
+    anonymousNote: "宇宙隐私说明：你的所有星界日志均仅私密保存在本地浏览器中。",
+    intentHealing: "💚 星界疗愈圣殿",
+    intentRecords: "📚 宇宙智慧档案馆",
+    intentGuides: "👼 连结灵性导师",
+    intentFree: "🌌 自由探索与清明飞翔",
+    intentShield: "🛡️ 加固光环能量护盾",
+    intentAkasha: "🔮 接收星辰智慧"
   }
 };
 
@@ -195,7 +251,7 @@ export function AstralTravel({ language, showToast }: AstralTravelProps) {
         guidedJourney: data.guidedJourney || "Narración guiada",
         planarDestination: data.planarDestination || "Plano astral",
         guardiansMessage: data.guardiansMessage || "Mensaje de los guardianes",
-        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "de-DE", {
+        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "de-DE", {
           year: 'numeric',
           month: 'long',
           day: 'numeric',

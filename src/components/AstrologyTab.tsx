@@ -24,11 +24,13 @@ import {
 import { TwinkleText } from "./TwinkleText";
 import { NatalChart } from "./NatalChart";
 
+import type { AppLanguage } from "../dictionary";
+
 interface AstrologyTabProps {
-  language: "es" | "en" | "pt";
+  language: AppLanguage;
 }
 
-const LOCALIZED_ASTRO = {
+const LOCALIZED_ASTRO: Record<AppLanguage, Record<string, string>> = {
   es: {
     title: "Clima Astrológico & Perfil Zodiacal",
     desc: "Explora los tránsitos astrológicos de hoy y calcula tu perfil zodiacal según tu nacimiento.",
@@ -112,6 +114,90 @@ const LOCALIZED_ASTRO = {
     enterBirthdatePrompt: "Insira sua data de nascimento para conhecer seu perfil astrológico personalizado.",
     datePlaceholder: "Escolha uma data...",
     noAstrologyData: "Estudando o clima astrológico atual..."
+  },
+  de: {
+    title: "Astrologisches Klima & Tierkreisprofil",
+    desc: "Erkunde die heutigen Transite und berechne dein persönliches Tierkreisprofil.",
+    tabTransits: "🪐 Heutiges Sternenklima",
+    tabZodiac: "✨ Persönliches Tierkreisprofil",
+    birthdateLabel: "Geburtsdatum eingeben:",
+    calculateBtn: "Tierkreisprofil berechnen",
+    calculating: "Analysiere deine Geburtskonstellation...",
+    zodiacSign: "Sonnenzeichen",
+    element: "Element",
+    rulingPlanet: "Herrscherplanet",
+    personalityTitle: "Eigenschaften deines Zeichens",
+    strengthsTitle: "Stärken & Tugenden",
+    challengesTitle: "Herausforderungen & Wachstum",
+    adviceTitle: "Astrologischer Achtsamkeitsrat",
+    todayClim: "Tagestransite",
+    todayClimDesc: "Aktuelle kosmische Strömungen und ihre Wirkung auf dein Inneres.",
+    generalVibe: "Allgemeines Kosmisches Klima",
+    celestialAspects: "Aktive Planeten-Aspekte",
+    celestialAdvice: "Tägliche Achtsamkeitspraxis",
+    zenPractice: "Empfohlene Meditation",
+    scoreLabel: "Kosmische Resonanz",
+    forceRefresh: "Transite aktualisieren",
+    errorLoading: "Die Sterne verbergen sich kurz. Traditionelle Weisheit wird geladen...",
+    enterBirthdatePrompt: "Gib dein Geburtsdatum ein, um dein persönliches Profil zu sehen.",
+    datePlaceholder: "Datum wählen...",
+    noAstrologyData: "Untersuche aktuelle Transite..."
+  },
+  fr: {
+    title: "Climat Astrologique & Profil Zodiacal",
+    desc: "Explorez les transits du jour et calculez votre profil zodiacal personnel selon votre date de naissance.",
+    tabTransits: "🪐 Climat Astrologique du Jour",
+    tabZodiac: "✨ Profil Zodiacal Personnel",
+    birthdateLabel: "Entrez votre date de naissance :",
+    calculateBtn: "Calculer mon Profil Zodiacal",
+    calculating: "Analyse des positions planétaires de votre naissance...",
+    zodiacSign: "Signe Solaire",
+    element: "Élément Astrologique",
+    rulingPlanet: "Planète Maîtresse",
+    personalityTitle: "Traits de votre Signe",
+    strengthsTitle: "Forces & Vertus",
+    challengesTitle: "Défis & Axes d'Évolution",
+    adviceTitle: "Conseil Astrologique pour votre Pleine Conscience",
+    todayClim: "Transits Planétaires du Jour",
+    todayClimDesc: "L'atmosphère astrale d'aujourd'hui et son influence sur votre paix intérieure.",
+    generalVibe: "Climat Astral Général",
+    celestialAspects: "Alignements Planétaires Actifs",
+    celestialAdvice: "Pratique de Conscience Quotidienne",
+    zenPractice: "Pratique de Pleine Conscience Recommandée",
+    scoreLabel: "Alignement Astral",
+    forceRefresh: "Actualiser les Transits",
+    errorLoading: "Les astres se voilent un instant. Affichage de la sagesse traditionnelle...",
+    enterBirthdatePrompt: "Saisissez votre date de naissance pour découvrir votre profil zodiacal personnalisé.",
+    datePlaceholder: "Choisir une date...",
+    noAstrologyData: "Étude du climat astral en cours..."
+  },
+  zh: {
+    title: "今日星象与个人星座档案",
+    desc: "探索今日行星运行能量，并根据出生日期解析你的专属太阳星座与星盘档案。",
+    tabTransits: "🪐 今日宇宙星象",
+    tabZodiac: "✨ 个人星座档案",
+    birthdateLabel: "请输入你的出生日期：",
+    calculateBtn: "生成星座档案",
+    calculating: "正在推演你出生时刻的行星轨迹...",
+    zodiacSign: "太阳星座",
+    element: "星座元素",
+    rulingPlanet: "守护星",
+    personalityTitle: "星座性格特质",
+    strengthsTitle: "天赋优势与美德",
+    challengesTitle: "成长课题与觉察",
+    adviceTitle: "正念占星建议",
+    todayClim: "今日行星过境",
+    todayClimDesc: "今日宇宙天象变化及其对内在情绪与意识的微妙影响。",
+    generalVibe: "今日整体能量氛围",
+    celestialAspects: "当前活跃行星相位",
+    celestialAdvice: "每日觉察指引",
+    zenPractice: "推荐正念练习",
+    scoreLabel: "星象共鸣度",
+    forceRefresh: "刷新星象数据",
+    errorLoading: "星象信道暂时静默，已为你呈上传统智慧指引……",
+    enterBirthdatePrompt: "输入你的出生日期，揭示专属的星座能量与灵性蓝图。",
+    datePlaceholder: "选择出生日期...",
+    noAstrologyData: "正在读取当前宇宙星象..."
   }
 };
 

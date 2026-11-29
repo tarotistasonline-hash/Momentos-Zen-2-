@@ -3,6 +3,8 @@
  * Uses HTML5 Canvas to procedurally draw gradients, stars, cards, and beautiful typography.
  */
 
+import type { AppLanguage } from "../dictionary";
+
 interface TarotReading {
   summary: string;
   drawnCards?: Array<{
@@ -54,6 +56,18 @@ function wrapText(
     if (metrics.width > maxWidth && i > 0) {
       lines.push(currentLine);
       currentLine = word;
+    } else if (metrics.width > maxWidth && currentLine === "" && word.length > 1) {
+      // Handle languages without spaces (e.g. Chinese)
+      let chunk = "";
+      for (const ch of word) {
+        if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+          lines.push(chunk);
+          chunk = ch;
+        } else {
+          chunk += ch;
+        }
+      }
+      currentLine = chunk;
     } else {
       currentLine = testLine;
     }
@@ -68,7 +82,7 @@ export function exportReadingAsImage(
   type: "tarot" | "runas",
   question: string,
   reading: any,
-  language: "es" | "en" | "pt"
+  language: AppLanguage
 ) {
   if (!reading) return;
 
@@ -127,6 +141,42 @@ export function exportReadingAsImage(
       footer: "PORTAL DE MINDFULNESS & ESPIRITUALIDADE ZEN",
       reversed: "Invertida 🔄",
       upright: "Normal"
+    },
+    de: {
+      titleTarot: "THERAPEUTISCHE TAROT-LEGUNG",
+      titleRunes: "WEISHEIT DER NORDISCHEN RUNEN",
+      questionLabel: "FRAGE:",
+      summaryLabel: "ZUSAMMENFASSUNG",
+      cardsLabel: "ENTHÜLLTE ARKANAS",
+      runesLabel: "ENTHÜLLTE SYMBOLE",
+      adviceLabel: "HEUTIGER ZEN-RATSCHLAG",
+      footer: "ZEN ACHTSAMKEITS- & SPIRITUALITÄTSPORTAL",
+      reversed: "Umgekehrt 🔄",
+      upright: "Aufrecht"
+    },
+    fr: {
+      titleTarot: "LECTURE DE TAROT THÉRAPEUTIQUE",
+      titleRunes: "SAGESSE DES RUNES ANCESTRALES",
+      questionLabel: "QUESTION :",
+      summaryLabel: "SYNTHÈSE DU TIRAGE",
+      cardsLabel: "ARCANES RÉVÉLÉS",
+      runesLabel: "SYMBOLES RÉVÉLÉS",
+      adviceLabel: "CONSEIL ZEN DU JOUR",
+      footer: "PORTAIL DE PLEINE CONSCIENCE & SPIRITUALITÉ ZEN",
+      reversed: "Inversée 🔄",
+      upright: "À l'endroit"
+    },
+    zh: {
+      titleTarot: "疗愈塔罗牌解读",
+      titleRunes: "北欧古老符文智慧",
+      questionLabel: "咨询问题：",
+      summaryLabel: "解读总览",
+      cardsLabel: "揭示牌面",
+      runesLabel: "揭示符文",
+      adviceLabel: "今日禅意指引",
+      footer: "禅意正念与灵性圣殿门户",
+      reversed: "逆位 🔄",
+      upright: "正位"
     }
   };
   const labels = allLabels[language] || allLabels.es;

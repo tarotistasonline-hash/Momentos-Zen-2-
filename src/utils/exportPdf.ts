@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import type { AppLanguage } from "../dictionary";
 
 interface TranslationLabels {
   title: string;
@@ -46,6 +47,24 @@ const LANGUAGES_LABELS: Record<string, TranslationLabels> = {
     advice: "RATSCHLAG & MEDITATION",
     footer: "Zen Achtsamkeits- & Spiritualitätsportal · Tarotistas Online",
     page: "Seite"
+  },
+  fr: {
+    title: "RAPPORT DE CONSULTATION SPIRITUELLE ZEN",
+    question: "QUESTION / INTENTION",
+    summary: "SYNTHÈSE ET ALIGNEMENT",
+    details: "DÉTAILS DE LA RÉVÉLATION",
+    advice: "CONSEIL ET MÉDITATION",
+    footer: "Portail de Pleine Conscience & Spiritualité Zen · Tarotistas Online",
+    page: "Page"
+  },
+  zh: {
+    title: "ZEN SPIRITUAL CONSULTATION REPORT",
+    question: "QUERY / FOCUS",
+    summary: "SYNOPSIS & ALIGNMENT",
+    details: "REVELATION DETAILS",
+    advice: "GUIDANCE & MEDITATION",
+    footer: "Zen Mindfulness & Spirituality Portal · Tarotistas Online",
+    page: "Page"
   }
 };
 
@@ -54,7 +73,7 @@ export function exportReadingAsPdf(
   titleName: string,
   queryText: string,
   reading: any,
-  language: "es" | "en" | "pt" | "de" = "es"
+  language: AppLanguage = "es"
 ) {
   if (!reading) return;
 
@@ -199,8 +218,8 @@ export function exportReadingAsPdf(
     writeHeading(labels.details);
     reading.interpretations.forEach((item: any, idx: number) => {
       const reversedLabel = reading.drawnCards?.[idx]?.isReversed 
-        ? `(${language === "en" ? "Reversed" : language === "pt" ? "Invertida" : "Invertida"})` 
-        : `(${language === "en" ? "Upright" : language === "pt" ? "Normal" : "Al Derecho"})`;
+        ? `(${language === "en" || language === "zh" ? "Reversed" : language === "fr" ? "Inversée" : language === "de" ? "Umgekehrt" : "Invertida"})` 
+        : `(${language === "en" || language === "zh" ? "Upright" : language === "pt" ? "Normal" : language === "fr" ? "À l'endroit" : language === "de" ? "Aufrecht" : "Al Derecho"})`;
         
       checkYSpace(25);
       // Box style for each card
@@ -226,7 +245,7 @@ export function exportReadingAsPdf(
     writeHeading(labels.details);
     reading.interpretations.forEach((item: any, idx: number) => {
       const reversedLabel = reading.drawn?.[idx]?.isReversed 
-        ? `(${language === "en" ? "Reversed" : language === "pt" ? "Invertida" : "Invertida"})` 
+        ? `(${language === "en" || language === "zh" ? "Reversed" : language === "fr" ? "Inversée" : language === "de" ? "Umgekehrt" : "Invertida"})` 
         : "";
         
       checkYSpace(25);
@@ -347,14 +366,30 @@ export function exportReadingAsPdf(
     writeParagraph(reading.cosmicAdvice, 10, "normal");
   } else if (type === "angeles" && reading.affirmation) {
     writeHeading(labels.advice);
-    writeParagraph(language === "en" ? "LIGHT AFFIRMATION:" : "AFIRMACIÓN DIARIA DE LUZ:", 10, "bold");
+    writeParagraph(
+      language === "en" || language === "zh" ? "LIGHT AFFIRMATION:"
+        : language === "fr" ? "AFFIRMATION DE LUMIÈRE :"
+        : language === "de" ? "LICHT-AFFIRMATION:"
+        : "AFIRMACIÓN DIARIA DE LUZ:",
+      10,
+      "bold"
+    );
     writeParagraph(`"${reading.affirmation}"`, 11, "italic");
   } else if (type === "luna") {
     writeHeading(labels.advice);
-    writeParagraph(language === "en" ? "PRACTICAL MOON ALIGNMENT ADVICE" : "CONSEJO PRÁCTICO DE ALINEACIÓN LUNAR", 10, "bold");
     writeParagraph(
-      language === "en" 
+      language === "en" || language === "zh" ? "PRACTICAL MOON ALIGNMENT ADVICE"
+        : language === "fr" ? "CONSEIL PRATIQUE D'ALIGNEMENT LUNAIRE"
+        : language === "de" ? "PRAKTISCHER MOND-RATSCHLAG"
+        : "CONSEJO PRÁCTICO DE ALINEACIÓN LUNAR",
+      10,
+      "bold"
+    );
+    writeParagraph(
+      language === "en" || language === "zh"
         ? "Align your actions with this phase's cosmic alignment. Meditate on the natural expansion or integration of your thoughts."
+        : language === "fr"
+        ? "Accordez vos actions à cette phase lunaire. Prenez un moment pour méditer et intégrer ce cycle avec sérénité."
         : "Sincroniza tus intenciones con esta fase lunar. Dedica espacio para reflexionar en los frutos o soltar lo que ya no sirve.",
       10,
       "italic"

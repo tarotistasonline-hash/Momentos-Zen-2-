@@ -2,10 +2,12 @@ import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Compass, Info, Star, ShieldAlert, Sparkles, Award } from "lucide-react";
 
+import type { AppLanguage } from "../dictionary";
+
 interface NatalChartProps {
   birthDate: string;
   sign: string;
-  language: "es" | "en" | "pt";
+  language: AppLanguage;
 }
 
 // 1. Seeded random based on birthdate to ensure deterministic, persistent chart placements
@@ -25,7 +27,7 @@ const seededRandom = (seed: number) => {
 };
 
 // Localized strings for UI
-const L = {
+const L: Record<AppLanguage, Record<string, string>> = {
   es: {
     chartTitle: "Mapa de Alineación Natal (Carta Astral)",
     chartSub: "Visualización interactiva de la posición exacta de las luminarias y planetas en tu nacimiento.",
@@ -82,22 +84,79 @@ const L = {
     opp: "Oposição",
     meaningTitle: "Força Arquetípica",
     emptyBirthdate: "Calcule seu perfil zodiacal acima para ver seu mapa natal sagrado."
+  },
+  de: {
+    chartTitle: "Geburtshoroskop (Natal-Karte)",
+    chartSub: "Interaktive Visualisierung der Planetenpositionen bei deiner Geburt.",
+    placementsTitle: "Planetenstellungen",
+    aspectsTitle: "Aktive Aspekte",
+    clickHint: "Wähle einen Planeten in der Grafik oder Liste, um seine Bedeutung zu sehen.",
+    degree: "Grad",
+    house: "Haus",
+    aspectLabel: "Aspekt",
+    harmony: "Harmonisch",
+    tension: "Spannung",
+    conj: "Konjunktion",
+    sex: "Sextil",
+    sqr: "Quadrat",
+    tri: "Trigon",
+    opp: "Opposition",
+    meaningTitle: "Archetypische Kraft",
+    emptyBirthdate: "Berechne oben dein Tierkreisprofil, um deine Geburtskarte anzuzeigen."
+  },
+  fr: {
+    chartTitle: "Carte du Ciel Natale",
+    chartSub: "Visualisation interactive de la position des luminaires et planètes à votre naissance.",
+    placementsTitle: "Positions Planétaires",
+    aspectsTitle: "Aspects Planétaires Actifs",
+    clickHint: "Survolez ou cliquez sur une planète dans la carte ou la liste pour révéler sa signification.",
+    degree: "Degrés",
+    house: "Maison",
+    aspectLabel: "Aspect",
+    harmony: "Harmonique",
+    tension: "Tension",
+    conj: "Conjonction",
+    sex: "Sextile",
+    sqr: "Carré",
+    tri: "Trigone",
+    opp: "Opposition",
+    meaningTitle: "Force Archétypale",
+    emptyBirthdate: "Calculez votre profil zodiacal ci-dessus pour afficher votre carte natale."
+  },
+  zh: {
+    chartTitle: "个人本命星盘图",
+    chartSub: "交互式呈现你出生时刻太阳、月亮与各行星的星座落位。",
+    placementsTitle: "行星落位",
+    aspectsTitle: "活跃行星相位",
+    clickHint: "点击或悬停星盘与列表中的任意行星，即可查看其灵性象征意义。",
+    degree: "度数",
+    house: "宫位",
+    aspectLabel: "相位",
+    harmony: "和谐",
+    tension: "张力",
+    conj: "合相",
+    sex: "六分相",
+    sqr: "四分相",
+    tri: "三分相",
+    opp: "对分相",
+    meaningTitle: "原型能量指引",
+    emptyBirthdate: "请先在上方计算你的星座档案，即可查看本命星盘图。"
   }
 };
 
-const ZODIAC_SIGNS = [
-  { id: "aries", symbol: "♈", es: "Aries", en: "Aries", pt: "Áries" },
-  { id: "taurus", symbol: "♉", es: "Tauro", en: "Taurus", pt: "Touro" },
-  { id: "gemini", symbol: "♊", es: "Géminis", en: "Gemini", pt: "Gêmeos" },
-  { id: "cancer", symbol: "♋", es: "Cáncer", en: "Cancer", pt: "Câncer" },
-  { id: "leo", symbol: "♌", es: "Leo", en: "Leo", pt: "Leão" },
-  { id: "virgo", symbol: "♍", es: "Virgo", en: "Virgo", pt: "Virgem" },
-  { id: "libra", symbol: "♎", es: "Libra", en: "Libra", pt: "Libra" },
-  { id: "scorpio", symbol: "♏", es: "Escorpio", en: "Scorpio", pt: "Escorpião" },
-  { id: "sagittarius", symbol: "♐", es: "Sagitario", en: "Sagittarius", pt: "Sagitário" },
-  { id: "capricorn", symbol: "♑", es: "Capricornio", en: "Capricorn", pt: "Capricórnio" },
-  { id: "aquarius", symbol: "♒", es: "Acuario", en: "Aquarius", pt: "Aquário" },
-  { id: "pisces", symbol: "♓", es: "Piscis", en: "Pisces", pt: "Peixes" }
+const ZODIAC_SIGNS: Array<Record<string, string>> = [
+  { id: "aries", symbol: "♈", es: "Aries", en: "Aries", pt: "Áries", de: "Widder", fr: "Bélier", zh: "白羊座" },
+  { id: "taurus", symbol: "♉", es: "Tauro", en: "Taurus", pt: "Touro", de: "Stier", fr: "Taureau", zh: "金牛座" },
+  { id: "gemini", symbol: "♊", es: "Géminis", en: "Gemini", pt: "Gêmeos", de: "Zwillinge", fr: "Gémeaux", zh: "双子座" },
+  { id: "cancer", symbol: "♋", es: "Cáncer", en: "Cancer", pt: "Câncer", de: "Krebs", fr: "Cancer", zh: "巨蟹座" },
+  { id: "leo", symbol: "♌", es: "Leo", en: "Leo", pt: "Leão", de: "Löwe", fr: "Lion", zh: "狮子座" },
+  { id: "virgo", symbol: "♍", es: "Virgo", en: "Virgo", pt: "Virgem", de: "Jungfrau", fr: "Vierge", zh: "处女座" },
+  { id: "libra", symbol: "♎", es: "Libra", en: "Libra", pt: "Libra", de: "Waage", fr: "Balance", zh: "天秤座" },
+  { id: "scorpio", symbol: "♏", es: "Escorpio", en: "Scorpio", pt: "Escorpião", de: "Skorpion", fr: "Scorpion", zh: "天蝎座" },
+  { id: "sagittarius", symbol: "♐", es: "Sagitario", en: "Sagittarius", pt: "Sagitário", de: "Schütze", fr: "Sagittaire", zh: "射手座" },
+  { id: "capricorn", symbol: "♑", es: "Capricornio", en: "Capricorn", pt: "Capricórnio", de: "Steinbock", fr: "Capricorne", zh: "摩羯座" },
+  { id: "aquarius", symbol: "♒", es: "Acuario", en: "Aquarius", pt: "Aquário", de: "Wassermann", fr: "Verseau", zh: "水瓶座" },
+  { id: "pisces", symbol: "♓", es: "Piscis", en: "Pisces", pt: "Peixes", de: "Fische", fr: "Poissons", zh: "双鱼座" }
 ];
 
 const PLANET_METADATA: Record<string, {

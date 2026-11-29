@@ -14,8 +14,10 @@ interface Intention {
   isUserCreated?: boolean;
 }
 
+import type { AppLanguage } from "../dictionary";
+
 interface IntentionSanctuaryProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
 }
 
 const LOCALIZED_DICT = {
@@ -106,6 +108,50 @@ const LOCALIZED_DICT = {
       protection: "Schutz & Transmutation",
     },
     toastShared: "Licht-Link zum Teilen kopiert!"
+  },
+  fr: {
+    title: "🕊️ Sanctuaire des Bougies et Intentions Collectives",
+    subtitle: "Allumez une bougie virtuelle dans notre temple zen et unissez votre intention aux âmes du monde entier. Votre énergie crée une résonance.",
+    formName: "Nom ou Initiales :",
+    formLocation: "Ville / Pays :",
+    formCategory: "Intention de la Bougie :",
+    formIntention: "Votre Intention ou Prière Silencieuse :",
+    formPlaceholder: "Écrivez ici ce que vous souhaitez manifester ou guérir dans votre vie...",
+    btnLight: "Allumer une Bougie Sacrée",
+    btnLitSuccess: "Bougie Allumée sur l'Autel !",
+    recentTitle: "Bougies Récemment Allumées au Temple",
+    shareMessage: "J'ai allumé une bougie de {category} dans le Sanctuaire Momentos Zen pour guider ma paix intérieure. Allumez la vôtre ici : {url}",
+    shareTitle: "Partager la Lumière",
+    cats: {
+      peace: "Paix et Clarté",
+      healing: "Santé et Guérison",
+      love: "Amour et Harmonie",
+      abundance: "Abondance et Sagesse",
+      protection: "Protection et Transmutation",
+    },
+    toastShared: "Lien de lumière copié pour partager !"
+  },
+  zh: {
+    title: "🕊️ 集体祈愿与光明蜡烛圣殿",
+    subtitle: "在我们的禅意圣殿中点燃一盏虚拟蜡烛，将您的善念与世界各地的心灵相连。您的能量会激荡共鸣。",
+    formName: "姓名或缩写：",
+    formLocation: "城市 / 国家：",
+    formCategory: "蜡烛祈愿主题：",
+    formIntention: "您的祈愿或静默祷词：",
+    formPlaceholder: "在此写下您希望在生命中显化或疗愈的心愿……",
+    btnLight: "点燃神圣蜡烛",
+    btnLitSuccess: "圣坛蜡烛已点燃！",
+    recentTitle: "圣殿近期点燃的蜡烛",
+    shareMessage: "我在 Momentos Zen 圣殿点燃了一盏「{category}」之烛以引导内心平静。在此点燃您的蜡烛：{url}",
+    shareTitle: "分享光明",
+    cats: {
+      peace: "平静与清明",
+      healing: "健康与疗愈",
+      love: "爱与和谐",
+      abundance: "丰盛与智慧",
+      protection: "守护与转化",
+    },
+    toastShared: "光明链接已复制，欢迎分享！"
   }
 };
 
@@ -213,12 +259,12 @@ export function IntentionSanctuary({ language }: IntentionSanctuaryProps) {
     setTimeout(() => {
       const newCandle: Intention = {
         id: "user-" + Date.now(),
-        name: name.trim() || (language === "es" ? "Buscador Anónimo" : "Anonymous Seeker"),
-        location: location.trim() || (language === "es" ? "Universo" : "The Cosmos"),
+        name: name.trim() || (language === "es" ? "Buscador Anónimo" : language === "fr" ? "Chercheur Anonyme" : language === "zh" ? "匿名行者" : language === "pt" ? "Buscador Anônimo" : language === "de" ? "Anonymer Suchender" : "Anonymous Seeker"),
+        location: location.trim() || (language === "es" ? "Universo" : language === "fr" ? "L'Univers" : language === "zh" ? "宇宙" : language === "pt" ? "Universo" : language === "de" ? "Kosmos" : "The Cosmos"),
         category,
         text: text.trim(),
         color: getCategoryColor(category),
-        date: language === "es" ? "Ahora" : "Just now",
+        date: language === "es" ? "Ahora" : language === "fr" ? "À l'instant" : language === "zh" ? "刚刚" : language === "pt" ? "Agora" : language === "de" ? "Jetzt" : "Just now",
         isUserCreated: true
       };
 
@@ -292,7 +338,7 @@ export function IntentionSanctuary({ language }: IntentionSanctuaryProps) {
           <div className="flex items-center gap-1.5 border-b border-slate-900 pb-2 mb-1">
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span className="text-[10px] font-bold text-slate-300 tracking-widest uppercase">
-              {language === "es" ? "ENCENDER UNA VELA" : "LIGHT A CANDLE"}
+              {language === "es" ? "ENCENDER UNA VELA" : language === "fr" ? "ALLUMER UNE BOUGIE" : language === "zh" ? "点燃心灯" : language === "pt" ? "ACENDER UMA VELA" : language === "de" ? "KERZE ANZÜNDEN" : "LIGHT A CANDLE"}
             </span>
           </div>
 
@@ -380,7 +426,7 @@ export function IntentionSanctuary({ language }: IntentionSanctuaryProps) {
             {isLiting ? (
               <>
                 <div className="w-4 h-4 border-2 border-slate-200 border-t-transparent rounded-full animate-spin"></div>
-                <span>{language === "es" ? "Consagrando Vela..." : "Consecrating Candle..."}</span>
+                <span>{language === "es" ? "Consagrando Vela..." : language === "fr" ? "Consécration de la bougie..." : language === "zh" ? "正在祝福点燃……" : language === "pt" ? "Consagrando Vela..." : language === "de" ? "Kerze wird geweiht..." : "Consecrating Candle..."}</span>
               </>
             ) : (
               <>
@@ -412,7 +458,7 @@ export function IntentionSanctuary({ language }: IntentionSanctuaryProps) {
               {dict.recentTitle}
             </span>
             <span className="text-[9px] font-bold text-amber-500 bg-amber-500/5 px-2 py-0.5 rounded-full border border-amber-500/10 select-none">
-              {intentions.length} {language === "es" ? "VELAS ACTIVAS" : "ACTIVE CANDLES"}
+              {intentions.length} {language === "es" ? "VELAS ACTIVAS" : language === "fr" ? "BOUGIES ACTIVES" : language === "zh" ? "盏长明心灯" : language === "pt" ? "VELAS ATIVAS" : language === "de" ? "AKTIVE KERZEN" : "ACTIVE CANDLES"}
             </span>
           </div>
 

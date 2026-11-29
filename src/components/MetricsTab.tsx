@@ -19,8 +19,10 @@ import {
   Check
 } from "lucide-react";
 
+import type { AppLanguage } from "../dictionary";
+
 interface MetricsTabProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
 }
 
 interface APIMetric {
@@ -230,6 +232,90 @@ const TRANSLATIONS = {
     refreshing: "Aktualisiere...",
     refreshBtn: "Aktualisieren",
     autoRefresh: "Auto-Aktualisierung (5s)"
+  },
+  fr: {
+    title: "Console d'Observabilité & Métriques",
+    desc: "Surveillance en temps réel des performances de la plateforme, des taux d'erreur et de l'utilisation des services spirituels.",
+    sysStatus: "ÉTAT DE LA PLATEFORME",
+    serverOnline: "Serveur en Ligne",
+    uptime: "Temps de Disponibilité",
+    totalReqs: "Requêtes Totales",
+    errorRate: "Taux d'Erreur",
+    apiPerformance: "PERFORMANCE DES API (TEMPS DE RÉPONSE)",
+    apiEndpoint: "Route API",
+    apiCalls: "Appels",
+    apiAvgTime: "Temps Moyen",
+    apiErrors: "Erreurs",
+    usageStats: "UTILISATION DES SERVICES SPIRITUELS",
+    tarot: "Tarot Thérapeutique",
+    runes: "Runes Nordiques",
+    angels: "Anges de Lumière",
+    numerology: "Numérologie",
+    kabbalah: "Kabbale",
+    astros: "Profil Zodiacal & Lune",
+    audio: "Musique / Ambiance",
+    zenAdvice: "Guide Zen",
+    liveLogs: "TERMINAL DE JOURNAUX EN DIRECT (TÉLÉMÉTRIE)",
+    logEmpty: "En attente de trafic... Faites un tirage de Tarot ou méditez pour voir les journaux en direct.",
+    integrations: "INTÉGRATIONS D'OBSERVABILITÉ PROFESSIONNELLES (100% GRATUIT)",
+    integrationDesc: "Pour vous connecter en permanence à des tableaux de bord avancés et des alertes, vous pouvez configurer ces fournisseurs gratuits :",
+    sentryTitle: "Sentry (Suivi des Erreurs & Web Vitals)",
+    sentryStatusActive: "Connecté en toute sécurité. Capture des exceptions et latences.",
+    sentryStatusInactive: "Non configuré. Sentry offre un suivi des erreurs avec un forfait gratuit (10 000 erreurs/mois).",
+    mixpanelTitle: "Mixpanel (Métriques de Trafic & Usage)",
+    mixpanelStatusActive: "Connecté. Envoi d'événements d'usage anonymisés.",
+    mixpanelStatusInactive: "Non configuré. Mixpanel permet de créer des entonnoirs et graphiques gratuitement (100 000 événements/mois).",
+    guideTitle: "Guide de Connexion Rapide",
+    step1: "1. Créez votre compte gratuit sur sentry.io et mixpanel.com.",
+    step2: "2. Récupérez votre Sentry DSN et votre Mixpanel Project Token.",
+    step3: "3. Ajoutez-les dans les variables d'environnement / secrets de votre espace.",
+    copied: "Copié dans le presse-papiers !",
+    copyBtn: "Copier les variables recommandées",
+    refreshing: "Actualisation...",
+    refreshBtn: "Actualiser",
+    autoRefresh: "Auto-actualisation (5s)"
+  },
+  zh: {
+    title: "可观测性与指标控制台",
+    desc: "实时监控平台性能、错误率以及灵性服务的使用统计。",
+    sysStatus: "平台状态",
+    serverOnline: "服务器在线",
+    uptime: "运行时间",
+    totalReqs: "总请求数",
+    errorRate: "错误率",
+    apiPerformance: "API 性能（响应时间）",
+    apiEndpoint: "API 路径",
+    apiCalls: "调用次数",
+    apiAvgTime: "平均耗时",
+    apiErrors: "错误数",
+    usageStats: "灵性服务使用统计",
+    tarot: "疗愈塔罗",
+    runes: "北欧符文",
+    angels: "光明天使",
+    numerology: "数字命理学",
+    kabbalah: "卡巴拉",
+    astros: "星座命盘与月相",
+    audio: "音乐 / 氛围",
+    zenAdvice: "禅意指引",
+    liveLogs: "实时遥测日志终端",
+    logEmpty: "等待请求流量……请进行一次塔罗占卜或冥想以查看实时日志。",
+    integrations: "专业级可观测性集成（100% 免费）",
+    integrationDesc: "如需永久连接高级图表、告警与持续监控，您可以配置以下行业领先的免费服务商：",
+    sentryTitle: "Sentry（错误追踪与 Web Vitals）",
+    sentryStatusActive: "已安全连接，正在捕获异常与延迟数据。",
+    sentryStatusInactive: "尚未配置。Sentry 提供免费版错误追踪（每月 10,000 次错误记录）。",
+    mixpanelTitle: "Mixpanel（流量与行为分析）",
+    mixpanelStatusActive: "已连接，正在发送匿名使用行为事件。",
+    mixpanelStatusInactive: "尚未配置。Mixpanel 提供免费版转化漏斗与留存图表（每月 100,000 次事件）。",
+    guideTitle: "快速接入指南",
+    step1: "1. 在 sentry.io 和 mixpanel.com 注册免费账号。",
+    step2: "2. 获取项目的 Sentry DSN 与 Mixpanel Project Token。",
+    step3: "3. 将它们添加至工作区的环境变量 / Secrets 面板中。",
+    copied: "已复制到剪贴板！",
+    copyBtn: "复制推荐环境变量",
+    refreshing: "正在刷新……",
+    refreshBtn: "刷新",
+    autoRefresh: "自动刷新 (5秒)"
   }
 };
 
@@ -502,7 +588,7 @@ export const MetricsTab: React.FC<MetricsTabProps> = ({ language }) => {
             <Terminal className="w-4 h-4 text-emerald-400" /> {t.liveLogs}
           </h3>
           <span className="text-[9px] font-mono font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full uppercase border border-emerald-500/20">
-            {language === "en" ? "Streaming" : language === "pt" ? "Transmitindo" : "Transmitiendo"}
+            {language === "en" ? "Streaming" : language === "pt" ? "Transmitindo" : language === "fr" ? "Diffusion en direct" : language === "zh" ? "实时传输中" : language === "de" ? "Live-Stream" : "Transmitiendo"}
           </span>
         </div>
 

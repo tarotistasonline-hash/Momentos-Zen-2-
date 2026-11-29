@@ -110,6 +110,50 @@ export function BoxBreathingGuide({ language }: BoxBreathingGuideProps) {
       ],
       howToTitle: "Wie man beginnt:",
       howToDesc: "Drücken Sie einfach oben auf 'Atmen beginnen'. Der mittlere Kreis führt Sie visuell durch das Ausdehnen und Zusammenziehen. Folgen Sie den Anweisungen oder aktivieren Sie die 'Sprachführung'."
+    },
+    fr: {
+      title: "📖 Guide de Respiration Carrée (Pranayama)",
+      subtitle: "Qu'est-ce que c'est et comment cela vous aide ?",
+      intro: "La respiration carrée (Sama Vritti) est une technique millénaire puissante pour réguler immédiatement le système nerveux.",
+      whatIsTitle: "Pourquoi l'appelle-t-on respiration « carrée » ?",
+      whatIsDesc: "On l'appelle ainsi car elle comporte 4 phases de durée égale (4 secondes chacune), formant un cycle équilibré comme un carré. C'est la méthode utilisée par les athlètes de haut niveau et les pratiquants zen pour calmer le stress en quelques secondes.",
+      phasesTitle: "Les 4 Phases du Cycle",
+      phases: [
+        { name: "1. Inspiration", duration: "4 Secondes", desc: "Inspirez lentement par le nez en gonflant doucement l'abdomen.", icon: "🌬️" },
+        { name: "2. Rétention poumons pleins", duration: "4 Secondes", desc: "Retenez l'air doucement sans crisper la nuque ni les épaules.", icon: "🎈" },
+        { name: "3. Expiration", duration: "4 Secondes", desc: "Relâchez tout l'air par la bouche de façon fluide et constante.", icon: "💨" },
+        { name: "4. Rétention poumons vides", duration: "4 Secondes", desc: "Restez poumons vides avant la prochaine inspiration. L'esprit se réinitialise ici.", icon: "🍃" }
+      ],
+      benefitsTitle: "Bienfaits Scientifiques",
+      benefits: [
+        { title: "Réduit l'Anxiété", desc: "Stimule le nerf vague en abaissant le rythme cardiaque et le cortisol.", icon: <Brain className="w-4 h-4 text-emerald-400" /> },
+        { title: "Clarté Mentale", desc: "Oxygène le cortex préfrontal et améliore la lucidité et les décisions.", icon: <Sparkles className="w-4 h-4 text-emerald-400" /> },
+        { title: "Équilibre Émotionnel", desc: "Interrompt la réaction de stress et vous ancre dans l'instant présent.", icon: <Activity className="w-4 h-4 text-emerald-400" /> }
+      ],
+      howToTitle: "Comment commencer :",
+      howToDesc: "Appuyez simplement sur « Commencer la Respiration » ci-dessus. Le cercle central vous guidera visuellement. Suivez les instructions ou activez le « Guide Vocal » pour méditer les yeux fermés."
+    },
+    zh: {
+      title: "📖 箱式呼吸法指南 (调息法 Pranayama)",
+      subtitle: "什么是箱式呼吸，它如何帮助你？",
+      intro: "箱式呼吸（Sama Vritti）是一种历经时间验证的古老技巧，可迅速调节神经系统并恢复平静。",
+      whatIsTitle: "为什么被称为“箱式”呼吸？",
+      whatIsDesc: "因为它由 4 个时长相等的阶段组成（每阶段 4 秒），形成如正方形般完美平衡的循环。它是禅修者、精英运动员用于几秒内舒缓压力的经典呼吸法。",
+      phasesTitle: "呼吸循环的 4 个阶段",
+      phases: [
+        { name: "1. 吸气", duration: "4 秒", desc: "用鼻腔缓慢吸气，感受腹部轻柔扩张。", icon: "🌬️" },
+        { name: "2. 满气屏息", duration: "4 秒", desc: "轻柔屏住呼吸，保持颈部与双肩放松。", icon: "🎈" },
+        { name: "3. 呼气", duration: "4 秒", desc: "通过口腔平稳而缓慢地呼出所有气息。", icon: "💨" },
+        { name: "4. 空气屏息", duration: "4 秒", desc: "在下次吸气前保持排空状态，让思绪在此重置。", icon: "🍃" }
+      ],
+      benefitsTitle: "科学益处",
+      benefits: [
+        { title: "缓解焦虑", desc: "刺激迷走神经，降低心率与皮质醇压力水平。", icon: <Brain className="w-4 h-4 text-emerald-400" /> },
+        { title: "提升专注力", desc: "为前额叶皮层提供充足氧气，增强思维清晰度。", icon: <Sparkles className="w-4 h-4 text-emerald-400" /> },
+        { title: "情绪平衡", desc: "停止身体的应激反应，将你的意识锚定于当下。", icon: <Activity className="w-4 h-4 text-emerald-400" /> }
+      ],
+      howToTitle: "如何开始练习：",
+      howToDesc: "只需点击上方的“开始呼吸”。中央光环会通过缩放引导你的节奏。你可以配合文字提示或开启“语音引导”闭眼冥想。"
     }
   };
 

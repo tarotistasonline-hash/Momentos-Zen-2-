@@ -29,8 +29,10 @@ interface JournalEntry {
   date: string;
 }
 
+import type { AppLanguage } from "../dictionary";
+
 interface DailyJournalProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
 }
 
 const TRANSLATIONS = {
@@ -165,6 +167,72 @@ const TRANSLATIONS = {
     moodRestless: "🍃 Suche nach Ruhe",
     welcomeTitle: "Willkommen in Ihrem Seelentagebuch ✨",
     welcomeContent: "Dieses Tagebuch ist ein privater Zufluchtsort, um die Schwingung Ihrer spirituellen Reise festzuhalten. Hier können Sie frei über Ihre emotionalen Zustände nach der Meditation, die Offenbarungen Ihrer Tarotkarten, Ihre Träume oder kosmische Synchronizitäten Ihres Tages schreiben. Jeder Eintrag hilft Ihnen dabei, ein Protokoll der Selbsterkenntnis und des inneren Friedens zu führen.",
+  },
+  fr: {
+    title: "Journal Spirituel",
+    subtitle: "Un espace sacré pour noter vos méditations, rêves, synchronicités et réflexions intérieures.",
+    newEntry: "Nouvelle Entrée",
+    noEntries: "Votre journal spirituel est prêt. Commencez à noter vos expériences pour observer votre évolution.",
+    entryTitlePlaceholder: "Titre de votre expérience...",
+    entryContentPlaceholder: "Décrivez ce que vous avez ressenti, visualisé ou découvert aujourd'hui...",
+    categoryLabel: "Catégorie",
+    moodLabel: "État vibratoire",
+    peaceLevelLabel: "Niveau de Paix Intérieure",
+    saveBtn: "Enregistrer dans le Journal",
+    deleteBtn: "Supprimer",
+    searchPlaceholder: "Rechercher par titre ou contenu...",
+    filterAll: "Tous les événements",
+    catMeditation: "🧘 Méditation Active",
+    catTarot: "🔮 Tarot & Oracle",
+    catDreams: "🌙 Rêves Révélateurs",
+    catSynchronicity: "✨ Synchronicités",
+    catGeneral: "🌿 Réflexion Générale",
+    savedSuccess: "Entrée enregistrée dans votre Journal de l'Âme !",
+    deleteConfirm: "Voulez-vous supprimer définitivement cette entrée ?",
+    viewEntry: "Voir l'entrée",
+    backToList: "Retour au Journal",
+    anonymousNote: "Note Privée : Tout le contenu de ce journal est stocké localement dans votre navigateur.",
+    moodPeaceful: "🕊️ Paix Absolue",
+    moodGrateful: "💖 Gratitude",
+    moodMystic: "🌌 Connexion Mystique",
+    moodInspired: "💡 Inspiration",
+    moodPensive: "🧘‍♂️ Contemplation",
+    moodRestless: "🍃 En quête de calme",
+    welcomeTitle: "Bienvenue dans votre Journal de l'Âme ✨",
+    welcomeContent: "Ce journal est un sanctuaire privé pensé pour recueillir vos états intérieurs après la méditation, les messages du Tarot, vos rêves marquants et les synchronicités de votre quotidien.",
+  },
+  zh: {
+    title: "灵性修行日记",
+    subtitle: "私密记录你的冥想感悟、梦境启示、宇宙共时性与每日心灵沉淀。",
+    newEntry: "写新日记",
+    noEntries: "你的灵性日记已准备就绪。开始记录每日体验，见证内在的成长与蜕变。",
+    entryTitlePlaceholder: "为今天的体验起个标题……",
+    entryContentPlaceholder: "详细写下你今天在冥想或生活中的感受、画面与领悟……",
+    categoryLabel: "事件分类",
+    moodLabel: "能量频率状态",
+    peaceLevelLabel: "内心平静指数",
+    saveBtn: "保存到日记",
+    deleteBtn: "删除记录",
+    searchPlaceholder: "按标题或内容搜索记录……",
+    filterAll: "全部分类",
+    catMeditation: "🧘 主动冥想",
+    catTarot: "🔮 塔罗与神谕",
+    catDreams: "🌙 启示梦境",
+    catSynchronicity: "✨ 共时性巧合",
+    catGeneral: "🌿 随笔感悟",
+    savedSuccess: "已保存至你的心灵日记！",
+    deleteConfirm: "确定要永久删除这条日记记录吗？",
+    viewEntry: "查看详情",
+    backToList: "返回日记列表",
+    anonymousNote: "隐私保护：所有日记内容仅安全储存在你的本地浏览器中。",
+    moodPeaceful: "🕊️ 深沉宁静",
+    moodGrateful: "💖 充满感恩",
+    moodMystic: "🌌 灵性连结",
+    moodInspired: "💡 灵感涌现",
+    moodPensive: "🧘‍♂️ 静思内观",
+    moodRestless: "🍃 寻求平静",
+    welcomeTitle: "欢迎来到你的心灵日记 ✨",
+    welcomeContent: "这是一片专属于你的安静角落，用来珍藏冥想后的心境、塔罗启示、难忘梦境与生活中的神奇巧合。每一次书写，都是在与更清醒的自己对话。",
   }
 };
 
@@ -204,7 +272,7 @@ export function DailyJournal({ language }: DailyJournalProps) {
         category: "general",
         mood: "mystic",
         peaceLevel: 9,
-        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "de-DE", {
+        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "de-DE", {
           year: 'numeric',
           month: 'long',
           day: 'numeric',
@@ -229,7 +297,7 @@ export function DailyJournal({ language }: DailyJournalProps) {
       category: formCategory,
       mood: formMood,
       peaceLevel: formPeaceLevel,
-      date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "de-DE", {
+      date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "de-DE", {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -616,6 +684,10 @@ export function DailyJournal({ language }: DailyJournalProps) {
                   ? "This journal is completely private. Nobody else can read your notes as they only exist in your own local web browser's secure memory. Ideal for daily reflection after meditating and contemplating the soul's path."
                   : language === "pt"
                   ? "Este diário é completamente privado. Ninguém mais pode ler suas notas, pois elas existem apenas na memória segura do seu próprio navegador web local. Ideal para fazer reflexões diárias após meditar e contemplar o caminho da alma."
+                  : language === "fr"
+                  ? "Ce journal est entièrement privé. Personne d'autre ne peut lire vos notes, car elles ne sont conservées que dans la mémoire sécurisée de votre navigateur local. Idéal pour faire le point après la méditation."
+                  : language === "zh"
+                  ? "此日记完全私密。您的所有笔记仅安全保存在您本地浏览器的存储中，他人无法查看，非常适合在冥想后进行每日心灵复盘与静思。"
                   : "Dieses Tagebuch ist absolut vertraulich. Niemand sonst kann Ihre Notizen lesen, da sie nur im sicheren Speicher Ihres eigenen lokalen Webbrowsers existieren. Ideal für tägliche Reflexionen nach der Meditation."}
               </p>
             </div>

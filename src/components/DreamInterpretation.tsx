@@ -33,8 +33,10 @@ interface DreamInterpretation {
   date: string;
 }
 
+import type { AppLanguage } from "../dictionary";
+
 interface DreamInterpretationProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
   showToast: (message: string, type?: "success" | "info" | "warning") => void;
 }
 
@@ -146,6 +148,60 @@ const TRANSLATIONS = {
     moodLucid: "✨ Luzid & Bewusst",
     moodNightmare: "👹 Albtraum oder Ängstlich",
     moodEpic: "🦅 Episch oder Transzendental"
+  },
+  fr: {
+    title: "Interprétation des Rêves",
+    subtitle: "Déchiffrez les messages cachés de votre subconscient. Analysez les symboles, la psychologie profonde et les révélations du plan astral.",
+    formLabel: "Décrivez votre rêve en détail",
+    formPlaceholder: "Écrivez ce que vous avez vu, entendu et ressenti... les objets, couleurs, personnes, animaux ou émotions dont vous vous souvenez au réveil.",
+    moodLabel: "Tonalité émotionnelle du rêve",
+    interpretBtn: "Interpréter le Rêve",
+    interpreting: "Analyse des fils de l'inconscient...",
+    historyTitle: "Journal des Rêves (Carnet Onirique)",
+    noDreams: "Votre journal de rêves est prêt. Notez vos rêves au réveil pour découvrir les schémas et messages de votre psyché.",
+    savedSuccess: "Interprétation enregistrée dans votre Journal des Rêves !",
+    deleteConfirm: "Souhaitez-vous supprimer définitivement ce rêve de votre journal ?",
+    backBtn: "Retour au Journal des Rêves",
+    symbolsTitle: "Symboles et Archétypes Oniriques",
+    psychologicalTitle: "Signification Psychologique (Analyse Jungienne)",
+    mysticalTitle: "Message des Plans Subtils (Astral)",
+    messageTitle: "Révélation du Subconscient",
+    adviceTitle: "Intégration au Réveil",
+    shareText: "Partager le Rêve",
+    anonymousNote: "Note du Temple : Vos rêves sont intimes. Tout votre journal onirique et ses analyses sont stockés strictement en local et en privé dans votre navigateur.",
+    moodPeaceful: "🧘 Paisible & Harmonieux",
+    moodAnxious: "😰 Anxieux & Stressant",
+    moodBizarre: "🌀 Étrange & Surréaliste",
+    moodLucid: "✨ Lucide & Conscient",
+    moodNightmare: "👹 Cauchemar ou Peur",
+    moodEpic: "🦅 Épique ou Transcendantal"
+  },
+  zh: {
+    title: "梦境解析",
+    subtitle: "解码潜意识隐藏的信息。深入分析梦境象征、深层心理学以及星光层面的微妙启示。",
+    formLabel: "详细描述您的梦境",
+    formPlaceholder: "写下您醒来时记得的画面、声音与感受……物体、颜色、人物、动物或情绪。",
+    moodLabel: "梦境的情绪基调",
+    interpretBtn: "解析梦境",
+    interpreting: "正在梳理潜意识的丝线……",
+    historyTitle: "梦境日志（梦境日记）",
+    noDreams: "您的梦境日记已就绪。醒来时记录梦境，以发现潜意识的模式与心灵讯息。",
+    savedSuccess: "解析已保存至您的梦境日志！",
+    deleteConfirm: "确定要永久删除这条梦境记录吗？",
+    backBtn: "返回梦境日志",
+    symbolsTitle: "梦境象征与原型",
+    psychologicalTitle: "心理学意义（荣格分析）",
+    mysticalTitle: "精微层面讯息（星光界）",
+    messageTitle: "潜意识启示",
+    adviceTitle: "清醒生活的整合建议",
+    shareText: "分享梦境",
+    anonymousNote: "圣殿提示：您的梦境属于私密体验。所有梦境记录与解析均仅存储在您的本地浏览器中。",
+    moodPeaceful: "🧘 平静与和谐",
+    moodAnxious: "😰 焦虑与紧张",
+    moodBizarre: "🌀 奇异与超现实",
+    moodLucid: "✨ 清明与觉知",
+    moodNightmare: "👹 噩梦或恐惧",
+    moodEpic: "🦅 宏大或超然"
   }
 };
 
@@ -197,13 +253,16 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
         mysticalMeaning: data.mysticalMeaning || "Mensaje del plano astral",
         message: data.message || "Revelación clave",
         advice: data.advice || "Consejo diario",
-        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "de-DE", {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        })
+        date: new Date().toLocaleDateString(
+          language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "de-DE",
+          {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }
+        )
       };
 
       const updated = [newInterpretation, ...dreams];
@@ -217,7 +276,13 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
       setMood("peaceful");
     } catch (err: any) {
       console.error(err);
-      showToast(language === "en" ? "Subconscious connection was interrupted." : "La sintonización con el subconsciente se interrumpió.", "warning");
+      showToast(
+        language === "en" ? "Subconscious connection was interrupted."
+          : language === "fr" ? "La connexion avec le subconscient a été interrompue."
+          : language === "zh" ? "与潜意识的连接暂时中断。"
+          : "La sintonización con el subconsciente se interrumpió.",
+        "warning"
+      );
     } finally {
       setLoading(false);
     }
@@ -232,7 +297,13 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
       if (activeDream?.id === id) {
         setActiveDream(null);
       }
-      showToast(language === "en" ? "Dream removed from logs." : "Sueño eliminado de la bitácora.", "info");
+      showToast(
+        language === "en" ? "Dream removed from logs."
+          : language === "fr" ? "Rêve supprimé du journal."
+          : language === "zh" ? "已从梦境日志中移除。"
+          : "Sueño eliminado de la bitácora.",
+        "info"
+      );
     }
   };
 
@@ -240,14 +311,20 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
     if (!activeDream) return;
     const shareTitle = `${t.title} - ${getMoodEmojiLabel(activeDream.dreamMood)}`;
     const symbolsStr = activeDream.symbols.map(s => `*${s.name}:* ${s.meaning}`).join("\n");
-    const shareText = `*${t.title}*\n\n*${t.messageTitle}:*\n"${activeDream.message}"\n\n*Símbolos destacados:*\n${symbolsStr}\n\n*${t.adviceTitle}:*\n${activeDream.advice}`;
+    const shareText = `*${t.title}*\n\n*${t.messageTitle}:*\n"${activeDream.message}"\n\n*${t.symbolsTitle}:*\n${symbolsStr}\n\n*${t.adviceTitle}:*\n${activeDream.advice}`;
     
     if (navigator.share) {
       navigator.share({
         title: shareTitle,
         text: shareText,
         url: window.location.origin
-      }).then(() => showToast(language === "en" ? "Reading Shared!" : "¡Lectura compartida!", "success"))
+      }).then(() => showToast(
+        language === "en" ? "Reading Shared!"
+          : language === "fr" ? "Interprétation partagée !"
+          : language === "zh" ? "已分享梦境解析！"
+          : "¡Lectura compartida!",
+        "success"
+      ))
         .catch(() => fallbackCopy(shareText));
     } else {
       fallbackCopy(shareText);
@@ -256,8 +333,20 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
 
   const fallbackCopy = (text: string) => {
     navigator.clipboard.writeText(text)
-      .then(() => showToast(language === "en" ? "Copied to clipboard!" : "¡Copiado al portapapeles!", "success"))
-      .catch(() => showToast(language === "en" ? "Failed to copy." : "Error al copiar.", "warning"));
+      .then(() => showToast(
+        language === "en" ? "Copied to clipboard!"
+          : language === "fr" ? "Copié dans le presse-papiers !"
+          : language === "zh" ? "已复制到剪贴板！"
+          : "¡Copiado al portapapeles!",
+        "success"
+      ))
+      .catch(() => showToast(
+        language === "en" ? "Failed to copy."
+          : language === "fr" ? "Échec de la copie."
+          : language === "zh" ? "复制失败。"
+          : "Error al copiar.",
+        "warning"
+      ));
   };
 
   const getMoodEmojiLabel = (mVal: string) => {
@@ -339,6 +428,8 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
                 {language === "en" && "Untangling dream threads from the astral plane, mapping subconscious symbols and archetypes..."}
                 {language === "pt" && "Desembaraçando fios oníricos do plano astral, mapeando símbolos e arquétipos do inconsciente..."}
                 {language === "de" && "Traumfäden aus der Astralebene werden entwirrt, Symbole und Archetypen des Unterbewusstseins werden kartiert..."}
+                {language === "fr" && "Démêlage des fils oniriques du plan astral, cartographie des symboles et archétypes de l'inconscient..."}
+                {language === "zh" && "正在梳理星光层面的梦境丝线，映射潜意识的象征与原型……"}
               </p>
             </div>
           </motion.div>
@@ -366,10 +457,10 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
                   </span>
                 </div>
                 <h3 className="text-2xl font-serif font-black text-white mt-1.5 leading-tight">
-                  {language === "en" ? "Dream Insight" : language === "pt" ? "Análise Onírica" : "Revelación Onírica"}
+                  {language === "en" ? "Dream Insight" : language === "pt" ? "Análise Onírica" : language === "de" ? "Traumerkenntnis" : language === "fr" ? "Révélation Onirique" : language === "zh" ? "梦境洞见" : "Revelación Onírica"}
                 </h3>
                 <p className="text-xs text-slate-400 italic font-serif leading-relaxed mt-1">
-                  <strong>Sueño:</strong> "{activeDream.dreamDescription}"
+                  <strong>{language === "en" ? "Dream:" : language === "pt" ? "Sonho:" : language === "de" ? "Traum:" : language === "fr" ? "Rêve :" : language === "zh" ? "梦境：" : "Sueño:"}</strong> "{activeDream.dreamDescription}"
                 </p>
               </div>
 
@@ -567,8 +658,16 @@ export function DreamInterpretation({ language, showToast }: DreamInterpretation
             <div className="p-5 bg-slate-900/20 border border-slate-900/60 rounded-2xl flex items-start gap-3 text-xs leading-relaxed text-slate-400">
               <Info className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5 animate-bounce" />
               <p>
-                {language === "es" 
+                {language === "es"
                   ? "Para registrar mejor tus sueños, escribe en presente tal como si los estuvieras reviviendo. Los símbolos, colores y animales contienen códigos evolutivos del inconsciente colectivo."
+                  : language === "fr"
+                  ? "Pour mieux noter vos rêves, écrivez au présent comme si vous les reviviez. Les symboles, couleurs et animaux recèlent des codes évolutifs de l'inconscient collectif."
+                  : language === "zh"
+                  ? "为了更准确地记录梦境，请用现在时态书写，仿佛正在重新经历一样。梦中的象征、颜色和动物都蕴含着集体潜意识的演化密码。"
+                  : language === "pt"
+                  ? "Para registrar melhor seus sonhos, escreva no presente como se os estivesse revivendo. Símbolos, cores e animais contêm códigos evolutivos do inconsciente coletivo."
+                  : language === "de"
+                  ? "Um Ihre Träume am besten festzuhalten, schreiben Sie im Präsens, als würden Sie sie erneut erleben. Symbole, Farben und Tiere bergen evolutionäre Codes des kollektiven Unbewussten."
                   : "To record your dreams best, write them in the present tense as if you were reliving them. Symbols, colors, and animals contain evolutionary codes from the collective unconscious."}
               </p>
             </div>

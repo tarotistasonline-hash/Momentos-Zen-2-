@@ -21,6 +21,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ language = "
       ? "Instalar App"
       : language === "de"
       ? "App installieren"
+      : language === "fr"
+      ? "Installer l'app"
+      : language === "zh"
+      ? "安装应用"
       : "Instalar App";
 
   if (isInstallable) {
@@ -58,6 +62,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ language = "
                   ? "Instalar no iPhone / iPad"
                   : language === "de"
                   ? "Auf iPhone / iPad installieren"
+                  : language === "fr"
+                  ? "Installer sur iPhone / iPad"
+                  : language === "zh"
+                  ? "在 iPhone / iPad 上安装"
                   : "Instalar en iPhone / iPad"}
               </h3>
               <p className="mt-3 text-xs text-slate-300 leading-relaxed">
@@ -76,6 +84,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ language = "
                     1. Tippe in Safari auf <strong>Teilen</strong>.<br />
                     2. Wähle <strong>Zum Home-Bildschirm</strong>.
                   </>
+                ) : language === "fr" ? (
+                  <>
+                    1. Touchez le bouton <strong>Partager</strong> dans Safari.<br />
+                    2. Faites défiler et choisissez <strong>Sur l&apos;écran d&apos;accueil</strong>.
+                  </>
+                ) : language === "zh" ? (
+                  <>
+                    1. 点击 Safari 底部的<strong>分享</strong>按钮。<br />
+                    2. 向下滑动并选择<strong>添加到主屏幕</strong>。
+                  </>
                 ) : (
                   <>
                     1. Pulsa el botón <strong>Compartir</strong> en la barra de Safari.<br />
@@ -87,7 +105,17 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ language = "
                 onClick={() => setShowIOSGuide(false)}
                 className="mt-4 w-full rounded-xl bg-emerald-500/20 border border-emerald-500/40 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition cursor-pointer"
               >
-                {language === "en" ? "Close" : language === "pt" ? "Fechar" : language === "de" ? "Schließen" : "Cerrar"}
+                {language === "en"
+                  ? "Close"
+                  : language === "pt"
+                  ? "Fechar"
+                  : language === "de"
+                  ? "Schließen"
+                  : language === "fr"
+                  ? "Fermer"
+                  : language === "zh"
+                  ? "关闭"
+                  : "Cerrar"}
               </button>
             </div>
           </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { motion, AnimatePresence } from "motion/react";
 import { Sparkles, Info, X, Zap, Heart, Flame, Shield, HelpCircle } from "lucide-react";
+import type { AppLanguage } from "../dictionary";
 
 interface SefirahInfo {
   id: string;
@@ -261,6 +262,110 @@ const LOCALIZED_SEFIROT: Record<string, Record<string, { archetype: string; desc
       description: "Die physische Welt, greifbare Manifestation, Verbindung mit der Erde und dem Körper.",
       meaning: "Das endgültige Ziel des göttlichen Energieflusses. Hier werden Ideen, Absichten und Gebete zu tatsächlicher Materie und Handlung."
     }
+  },
+  fr: {
+    Keter: {
+      archetype: "La Couronne",
+      description: "Conscience Suprême, Volonté Divine et l'origine non manifestée de toute existence.",
+      meaning: "Représente le potentiel pur, l'étincelle d'inspiration divine avant toute forme et le lien direct avec la Source."
+    },
+    Chokhmah: {
+      archetype: "La Sagesse",
+      description: "Inspiration pure, force créatrice active, éclair intuitif et dynamisme générateur.",
+      meaning: "C'est l'énergie masculine primordiale, la révélation intuitive et le flux initial des idées cosmiques."
+    },
+    Binah: {
+      archetype: "La Compréhension",
+      description: "Structure, compréhension rationnelle, contenance et la Grande Mère cosmique.",
+      meaning: "Verse le flux chaotique de Chokhmah dans un moule conceptuel, donnant forme, logique et compréhension profonde."
+    },
+    Chesed: {
+      archetype: "La Miséricorde",
+      description: "Amour illimité, générosité infinie, expansion bienveillante et compassion.",
+      meaning: "Représente la force de donner sans rien attendre en retour, le désir de partager et l'expansion aimante."
+    },
+    Gevurah: {
+      archetype: "La Rigueur / Force",
+      description: "Discipline sacrée, justice, limites saines, rigueur et discernement aiguisé.",
+      meaning: "Équilibre Chesed en limitant son expansion démesurée. Représente la force de dire non, de poser des limites et d'exercer la justice."
+    },
+    Tiferet: {
+      archetype: "La Beauté",
+      description: "Harmonie cosmique, compassion équilibrée, le cœur et la connaissance de soi.",
+      meaning: "Le centre de l'Arbre de Vie. Intègre la miséricorde de Chesed et la rigueur de Gevurah dans un équilibre parfait et guérisseur."
+    },
+    Netzah: {
+      archetype: "La Victoire",
+      description: "Émotion persistante, passion motrice, instincts et force artistique indomptable.",
+      meaning: "Représente l'endurance à long terme, la victoire sur les obstacles émotionnels et l'énergie créatrice sans limites."
+    },
+    Hod: {
+      archetype: "La Splendeur",
+      description: "Intellect analytique, communication, vérité, magie pratique et humble sincérité.",
+      meaning: "Canalise les émotions de Netzah à travers l'intellect structuré, permettant la communication fluide, l'étude et le raffinement."
+    },
+    Yesod: {
+      archetype: "Le Fondement",
+      description: "Esprit inconscient, rêves, force d'attraction et canalisation psychique.",
+      meaning: "La porte de la manifestation. Rassemble les énergies des sphères supérieures et les prépare à se concrétiser dans le monde physique."
+    },
+    Malkuth: {
+      archetype: "Le Royaume",
+      description: "Le monde physique, manifestation tangible, connexion à la terre et au corps.",
+      meaning: "La destination finale du flux d'énergie divine. C'est ici que les idées, intentions et prières deviennent matière réelle et action."
+    }
+  },
+  zh: {
+    Keter: {
+      archetype: "王冠 (Keter)",
+      description: "至高意识、神圣意志以及万物尚未显化前的本源。",
+      meaning: "代表纯然的潜能、成形前的神圣灵感火花，以及与造物本源的直接连接。"
+    },
+    Chokhmah: {
+      archetype: "智慧 (Chokhmah)",
+      description: "纯粹的灵感、主动的创造力、直觉闪光与生发动力。",
+      meaning: "象征原始的阳性能量、直觉启示以及宇宙灵感的最初涌流。"
+    },
+    Binah: {
+      archetype: "理解 (Binah)",
+      description: "结构、理性理解、承载力以及宇宙大母神。",
+      meaning: "将 Chokhmah 奔涌的灵感注入概念之器，赋予其形态、逻辑与深层洞察。"
+    },
+    Chesed: {
+      archetype: "慈悲 (Chesed)",
+      description: "无条件的爱、无限慷慨、良善扩展与同理心。",
+      meaning: "象征无私奉献、乐于分享以及充满爱意的扩张力量。"
+    },
+    Gevurah: {
+      archetype: "严厉 / 力量 (Gevurah)",
+      description: "神圣自律、公正、健康边界、严谨与敏锐辨别力。",
+      meaning: "平衡 Chesed 的过度扩张，代表说“不”的勇气、建立界限与公正之力。"
+    },
+    Tiferet: {
+      archetype: "美与和谐 (Tiferet)",
+      description: "宇宙和谐、平衡的慈悲、心轮中心与深刻的自我觉知。",
+      meaning: "生命之树的中心，将 Chesed 的慈悲与 Gevurah 的严谨融为完美疗愈的平衡。"
+    },
+    Netzah: {
+      archetype: "胜利 / 恒毅 (Netzah)",
+      description: "持久的情感、驱动的热情、本能与不屈的艺术生命力。",
+      meaning: "代表长远的韧性、战胜情绪障碍的胜利以及无限的创造热情。"
+    },
+    Hod: {
+      archetype: "荣光 / 理性 (Hod)",
+      description: "分析知性、沟通、真理、实践魔法与真诚谦卑。",
+      meaning: "通过有条理的理性引导 Netzah 的情感，促成流畅沟通、研习与精进。"
+    },
+    Yesod: {
+      archetype: "根基 (Yesod)",
+      description: "潜意识、梦境、吸引力与心灵能量通道。",
+      meaning: "通往现实显化的门户，汇聚高维球体的能量并准备将其落入物质世界。"
+    },
+    Malkuth: {
+      archetype: "王国 (Malkuth)",
+      description: "物质世界、有形显化、与大地及身体的连接。",
+      meaning: "神圣能量流动的最终落点，让理念、祈愿与意图化为真实行动与物质成果。"
+    }
   }
 };
 
@@ -318,12 +423,34 @@ const UI_DICT: Record<string, {
     exploreTip: "Klicke auf eine Sphäre, um dich mit ihrer Weisheit zu verbinden.",
     noReadingYet: "Enthülle oben deine kabbalistische Ausrichtung, um deine personalisierte aktive Sefirah zu sehen und interaktive Lesungen freizuschalten.",
     hebrewLabel: "Hebräische Schrift:"
+  },
+  fr: {
+    instructions: "Interagissez avec les Sephiroth pour explorer leurs énergies divines. Faites glisser les sphères pour ressentir les forces sacrées qui les unissent.",
+    activeSefirahHeader: "Votre Sephirah d'Alignement Active Aujourd'hui",
+    strengthHeader: "Votre Force Aujourd'hui",
+    shadowHeader: "Votre Défi / Ombre Aujourd'hui",
+    generalWisdomHeader: "Sagesse Générale de cette Sphère",
+    closeBtn: "Fermer le Panneau",
+    exploreTip: "Cliquez sur n'importe quelle sphère pour vous accorder à sa sagesse.",
+    noReadingYet: "Révélez votre alignement kabbalistique ci-dessus pour voir votre Sephirah active personnalisée et activer la lecture interactive.",
+    hebrewLabel: "Glyphe Hébreu :"
+  },
+  zh: {
+    instructions: "与各个质点（Sefirot）互动，探索它们的神圣能量。拖动光球即可感受连接彼此的神圣引力。",
+    activeSefirahHeader: "今日为您激活的校准质点",
+    strengthHeader: "今日内在优势",
+    shadowHeader: "今日挑战 / 阴影功课",
+    generalWisdomHeader: "该球体的通用智慧",
+    closeBtn: "关闭面板",
+    exploreTip: "点击任意光球，即可调频共振其智慧。",
+    noReadingYet: "请先在上方揭示您的卡巴拉能量校准，以查看专属激活质点并开启互动解读。",
+    hebrewLabel: "希伯来符文："
   }
 };
 
 interface TreeOfLifeVisualizerProps {
   treeReading: any;
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
 }
 
 export default function TreeOfLifeVisualizer({ treeReading, language }: TreeOfLifeVisualizerProps) {
@@ -806,7 +933,7 @@ export default function TreeOfLifeVisualizer({ treeReading, language }: TreeOfLi
             </div>
             <div>
               <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                {language === "en" ? "EXPLORE THE TREE" : language === "pt" ? "EXPLORAR A ÁRVORE" : language === "de" ? "BAUM ERFORSCHEN" : "EXPLORAR EL ÁRBOL"}
+                {language === "en" ? "EXPLORE THE TREE" : language === "pt" ? "EXPLORAR A ÁRVORE" : language === "de" ? "BAUM ERFORSCHEN" : language === "fr" ? "EXPLORER L'ARBRE" : language === "zh" ? "探索生命之树" : "EXPLORAR EL ÁRBOL"}
               </h4>
               <p className="text-[11px] text-slate-500 max-w-[200px] mx-auto mt-1 leading-normal font-medium">
                 {treeReading ? dict.exploreTip : dict.noReadingYet}

@@ -35,8 +35,10 @@ interface AkashicConsultation {
   date: string;
 }
 
+import type { AppLanguage } from "../dictionary";
+
 interface AkashicRecordsProps {
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
   showToast: (message: string, type?: "success" | "info" | "warning") => void;
 }
 
@@ -144,6 +146,58 @@ const TRANSLATIONS = {
     shareText: "Teilen",
     exportText: "Als PDF exportieren",
     anonymousNote: "Heilige Notiz: Alle Inhalte Ihrer Akasha-Chronik-Konsultationen werden lokal und vertraulich in Ihrem eigenen Browser gespeichert.",
+  },
+  fr: {
+    title: "Annales Akashiques",
+    subtitle: "Accédez au livre éthérique de la mémoire cosmique pour comprendre l'origine, les leçons karmiques et la mission de votre âme.",
+    formName: "Nom complet de naissance",
+    formBirth: "Date de naissance",
+    formQuestion: "Que souhaitez-vous consulter dans la mémoire cosmique ?",
+    formQuestionPlaceholder: "Ex : Quel est mon but spirituel ? Quel lien karmique dois-je libérer ?",
+    consultBtn: "Ouvrir les Annales Akashiques",
+    consulting: "Connexion aux Gardiens de l'Akasha...",
+    historyTitle: "Journal des Lectures Akashiques",
+    noConsults: "Vous n'avez pas encore ouvert vos Annales Akashiques. Formulez une intention pure pour recevoir la sagesse de vos guides.",
+    soulOrigin: "Origine Galactique de l'Âme",
+    akashicKey: "Sceau d'Accordage",
+    vibration: "Fréquence de Résonance",
+    pastLife: "Mémoire de Vies Antérieures",
+    presentBlockage: "Blocage Énergétique Actuel",
+    futurePotential: "Ligne Temporelle du Plus Haut Potentiel",
+    advice: "Message des Maîtres et Guides",
+    mantra: "Mantra d'Intégration",
+    deleteConfirm: "Voulez-vous supprimer définitivement cette lecture akashique ?",
+    backBtn: "Retour au Journal",
+    savedSuccess: "Lecture enregistrée dans la mémoire locale de votre âme !",
+    shareText: "Partager",
+    exportText: "Exporter en PDF",
+    anonymousNote: "Note Sacrée : Toutes vos consultations akashiques sont stockées localement et de façon privée dans votre navigateur.",
+  },
+  zh: {
+    title: "阿卡西记录",
+    subtitle: "连结宇宙以太记忆之书，洞悉灵魂起源、业力课题与神圣使命。",
+    formName: "完整出生姓名",
+    formBirth: "出生日期",
+    formQuestion: "你想向阿卡西宇宙记忆库咨询什么问题？",
+    formQuestionPlaceholder: "例如：我的灵性使命是什么？当下需要释放哪种业力课题？",
+    consultBtn: "开启阿卡西记录",
+    consulting: "正在与阿卡西守护者连结调频……",
+    historyTitle: "阿卡西阅读档案",
+    noConsults: "你尚未开启过阿卡西记录。怀着纯净的意图输入问题，接收高维导师的智慧指引。",
+    soulOrigin: "灵魂星际起源",
+    akashicKey: "调频印记",
+    vibration: "灵魂共振频率",
+    pastLife: "前世记忆印痕",
+    presentBlockage: "当前能量阻塞",
+    futurePotential: "最高潜能时间线",
+    advice: "高灵与导师讯息",
+    mantra: "整合校准真言",
+    deleteConfirm: "确定要永久删除这条阿卡西咨询记录吗？",
+    backBtn: "返回档案列表",
+    savedSuccess: "咨询记录已安全保存在本地灵魂记忆库中！",
+    shareText: "分享解读",
+    exportText: "导出为 PDF",
+    anonymousNote: "神圣隐私说明：你的所有阿卡西记录内容均仅私密保存在本地浏览器中。",
   }
 };
 
@@ -200,7 +254,7 @@ export function AkashicRecords({ language, showToast }: AkashicRecordsProps) {
         futurePotential: data.futurePotential || "Potencial futuro",
         advice: data.advice || "Consejo akáshico",
         mantra: data.mantra || "Mantra de luz",
-        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "de-DE", {
+        date: new Date().toLocaleDateString(language === "es" ? "es-ES" : language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "de-DE", {
           year: 'numeric',
           month: 'long',
           day: 'numeric',
@@ -321,6 +375,8 @@ export function AkashicRecords({ language, showToast }: AkashicRecordsProps) {
                 {language === "en" && "Reading vibrational fields, karmic ties, and channeling wisdom from your Higher Self..."}
                 {language === "pt" && "Lendo campos vibracionais, laços cármicos e canalizando a sabedoria do seu Eu Superior..."}
                 {language === "de" && "Schwingungsfelder und karmische Verbindungen werden gelesen, Weisheit deines Höheren Selbst wird kanalisiert..."}
+                {language === "fr" && "Lecture des champs vibratoires et des liens karmiques, canalisation de la sagesse de votre Moi Supérieur..."}
+                {language === "zh" && "正在读取能量振动场与业力纽带，并通灵连接您高我的智慧……"}
               </p>
             </div>
           </motion.div>
@@ -355,7 +411,7 @@ export function AkashicRecords({ language, showToast }: AkashicRecordsProps) {
                   {activeConsult.name}
                 </h3>
                 <p className="text-xs text-slate-400 italic">
-                  <strong>Consulta:</strong> "{activeConsult.question}"
+                  <strong>{language === "en" ? "Query:" : language === "pt" ? "Consulta:" : language === "de" ? "Frage:" : language === "fr" ? "Question :" : language === "zh" ? "提问：" : "Consulta:"}</strong> "{activeConsult.question}"
                 </p>
               </div>
 
@@ -383,7 +439,17 @@ export function AkashicRecords({ language, showToast }: AkashicRecordsProps) {
                 </div>
               </div>
               <div className="text-xs text-right text-slate-400 italic max-w-sm sm:block hidden">
-                {language === "es" ? "Sintoniza con este sello visualizando su geometría sagrada durante tus meditaciones." : "Tune in to this seal by visualizing its sacred geometry during your meditations."}
+                {language === "es"
+                  ? "Sintoniza con este sello visualizando su geometría sagrada durante tus meditaciones."
+                  : language === "pt"
+                  ? "Sintonize-se com este selo visualizando sua geometria sagrada durante suas meditações."
+                  : language === "de"
+                  ? "Stimme dich auf dieses Siegel ein, indem du seine heilige Geometrie in der Meditation visualisierst."
+                  : language === "fr"
+                  ? "Accordez-vous à ce sceau en visualisant sa géométrie sacrée durant vos méditations."
+                  : language === "zh"
+                  ? "在冥想时观想此印记的神圣几何图形，与这份能量频率同频共振。"
+                  : "Tune in to this seal by visualizing its sacred geometry during your meditations."}
               </div>
             </div>
 
@@ -567,6 +633,14 @@ export function AkashicRecords({ language, showToast }: AkashicRecordsProps) {
               <p>
                 {language === "es" 
                   ? "Para abrir tus Registros de forma terapéutica y segura, conéctate con la vibración de tu nombre real de encarnación (el nombre legal o de nacimiento). Esto establece una sintonía directa con tus guías akáshicos. Todo el material canalizado es confidencial y privado."
+                  : language === "pt"
+                  ? "Para abrir seus Registros com segurança e propósito terapêutico, conecte-se à vibração do seu nome real de encarnação (nome de nascimento). Isso estabelece sintonia direta com seus guias akáshicos."
+                  : language === "de"
+                  ? "Um deine Chroniken sicher und heilsam zu öffnen, verbinde dich mit der Schwingung deines Geburtsnamens. Dies schafft eine direkte Einstimmung auf deine Akasha-Führer."
+                  : language === "fr"
+                  ? "Pour ouvrir vos Annales de manière sûre et thérapeutique, connectez-vous à la vibration de votre véritable nom de naissance. Cela établit une syntonie directe avec vos guides akashiques."
+                  : language === "zh"
+                  ? "为了以疗愈且安全的方式开启您的阿卡西记录，请与您真实出生姓名的振动频率相连，这将与您的阿卡西向导建立直接共振。所有通灵内容仅为您私人保存。"
                   : "To open your Records therapeutically and safely, connect with the vibration of your real incarnation name (your legal or birth name). This establishes a direct attunement with your Akashic guides."}
               </p>
             </div>
