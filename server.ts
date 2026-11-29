@@ -1,4 +1,5 @@
 import express from "express";
+import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 import dotenv from "dotenv";
@@ -231,22 +232,19 @@ async function generateContentWithRetry(params: {
   }
 
   if (Date.now() < geminiDisabledUntil) {
-    console.warn(`[Gemini API Circuit Breaker] Bypassing Gemini: Service is temporarily suspended due to previous non-transient error: ${geminiDisabledReason}`);
     throw new Error(`Gemini suspended: ${geminiDisabledReason}`);
   }
 
   const modelsToTry = [
-    "gemini-3.5-flash",
-    "gemini-flash-latest",
-    "gemini-3.1-flash-lite",
-    "gemini-3.1-pro-preview"
+    "gemini-4-hydrogen",
+    "gemini-3.1-flash-lite"
   ];
   let lastError: any = null;
 
   for (const modelName of modelsToTry) {
-    let delay = 1000;
+    let delay = 600;
     let shouldTryNextModel = false;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         console.log(`[Gemini API] Attempting generateContent with model: ${modelName}, attempt: ${attempt + 1}`);
         const ai = getAiClient();
@@ -266,42 +264,53 @@ async function generateContentWithRetry(params: {
         const isQuotaExceeded = status === 429 || errStr.includes("quota") || errStr.includes("rate limit") || errStr.includes("exceeded");
         const isAuthError = status === 403 || errStr.includes("api key") || errStr.includes("unauthorized") || errStr.includes("invalid key");
         const isUnavailable = status === 503 || status === 502 || status === 504 || errStr.includes("unavailable") || errStr.includes("high demand") || errStr.includes("overloaded") || errStr.includes("capacity");
+        const isNotFound = status === 404 || errStr.includes("not found");
         
         if (isQuotaExceeded) {
-          console.warn(`[Gemini API] Quota exceeded (429) detected on ${modelName}. Trying next model in list...`);
+          console.log(`[Gemini API] Quota limit (429) on ${modelName}. Trying next model...`);
           shouldTryNextModel = true;
-          break; // Stop retrying current model, move to next model
+          break;
+        }
+
+        if (isNotFound) {
+          console.log(`[Gemini API] Model ${modelName} unavailable (404). Trying next model...`);
+          shouldTryNextModel = true;
+          break;
         }
 
         if (isUnavailable) {
-          console.warn(`[Gemini API] Model ${modelName} is unavailable or overloaded (503/504). Instantly trying next model...`);
+          console.log(`[Gemini API] Model ${modelName} busy (${status || 503}) on attempt ${attempt + 1}.`);
+          if (attempt < 1) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            delay *= 2;
+            continue;
+          }
           shouldTryNextModel = true;
-          break; // Stop retrying current model, move to next model immediately
+          break;
         }
         
         if (isAuthError) {
           geminiDisabledUntil = Date.now() + 300000; // Disable Gemini for 5 minutes
           geminiDisabledReason = "Authentication/API Key Failure";
-          console.warn(`[Gemini API] Auth/API Key error detected. Activating Offline Spiritual Mode circuit breaker for 5 minutes.`);
-          throw err; // Stop retrying immediately
+          console.log(`[Gemini API] Auth/API Key check failed. Activating Offline Spiritual Mode for 5 minutes.`);
+          throw err;
         }
 
-        console.warn(`[Gemini API] Attempt ${attempt + 1} with model ${modelName} failed:`, err.message || err);
+        console.log(`[Gemini API] Attempt ${attempt + 1} with ${modelName} failed (status: ${status || "unknown"}).`);
         
         if (status === 400) {
-          // If bad request (e.g. invalid config/schema for that model), don't retry, try next model
           shouldTryNextModel = true;
           break;
         }
 
-        if (attempt < 2) {
+        if (attempt < 1) {
           await new Promise((resolve) => setTimeout(resolve, delay));
-          delay *= 2; // exponential backoff
+          delay *= 2;
         }
       }
     }
     if (!shouldTryNextModel && lastError && lastError.status !== 429) {
-      // If we failed with some non-quota, non-bad-request error, let's keep trying other models
+      // Continue trying fallback models
     }
   }
 
@@ -309,10 +318,15 @@ async function generateContentWithRetry(params: {
     const status = lastError.status || (lastError.error && lastError.error.code);
     const errStr = String(lastError.message || lastError || "").toLowerCase();
     const isQuotaExceeded = status === 429 || errStr.includes("quota") || errStr.includes("rate limit") || errStr.includes("exceeded");
+    const isUnavailable = status === 503 || status === 502 || status === 504 || errStr.includes("unavailable") || errStr.includes("high demand") || errStr.includes("overloaded") || errStr.includes("capacity");
     if (isQuotaExceeded) {
-      geminiDisabledUntil = Date.now() + 180000; // Disable Gemini for 3 minutes to stay responsive
+      geminiDisabledUntil = Date.now() + 180000; // 3 minutes
       geminiDisabledReason = "Quota Exceeded on all models (429)";
-      console.warn(`[Gemini API] Quota exceeded (429) detected across all tried models. Activating Offline Spiritual Mode circuit breaker for 3 minutes.`);
+      console.log(`[Gemini API] Activating Offline Spiritual Mode circuit breaker for 3 minutes (429).`);
+    } else if (isUnavailable) {
+      geminiDisabledUntil = Date.now() + 60000; // 1 minute
+      geminiDisabledReason = "Temporary high demand (503)";
+      console.log(`[Gemini API] Activating Offline Spiritual Mode circuit breaker for 1 minute (503).`);
     }
   }
 
@@ -1307,7 +1321,7 @@ Debes devolver la respuesta en formato JSON con la siguiente estructura exacta:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural Zen Advice due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Zen Advice fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralZenAdvice(userMood, stress, language);
     res.json(fallback);
   }
@@ -1380,7 +1394,7 @@ Devuelve el resultado estructurado en JSON con el siguiente formato exacto:
       drawnCards
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Tarot due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Tarot fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralTarot(userQuestion, type, drawnCards, language);
     res.json({
       ...fallback,
@@ -1456,7 +1470,7 @@ Devuelve el resultado en JSON con el formato:
       drawn
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Runes due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Runes fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralRunes(userQuestion, type, drawn, language);
     res.json({
       ...fallback,
@@ -1520,7 +1534,7 @@ Devuelve el resultado en JSON con el formato:
       scores
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Numerology due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Numerology fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralNumerology(fullName, birthDate, scores, language);
     res.json({
       ...fallback,
@@ -1585,30 +1599,30 @@ Devuelve el resultado en JSON con el formato:
       config: {
         responseMimeType: "application/json",
         responseSchema: {
-          type: "OBJECT",
+          type: Type.OBJECT,
           properties: {
-            alignmentExplanation: { type: "STRING" },
+            alignmentExplanation: { type: Type.STRING },
             sefirotMap: {
-              type: "ARRAY",
+              type: Type.ARRAY,
               items: {
-                type: "OBJECT",
+                type: Type.OBJECT,
                 properties: {
-                  sefirah: { type: "STRING" },
-                  strength: { type: "STRING" },
-                  shadow: { type: "STRING" }
+                  sefirah: { type: Type.STRING },
+                  strength: { type: Type.STRING },
+                  shadow: { type: Type.STRING }
                 },
                 required: ["sefirah", "strength", "shadow"]
               }
             },
             kabbalisticMeditation: {
-              type: "OBJECT",
+              type: Type.OBJECT,
               properties: {
-                title: { type: "STRING" },
-                practice: { type: "STRING" }
+                title: { type: Type.STRING },
+                practice: { type: Type.STRING }
               },
               required: ["title", "practice"]
             },
-            blessing: { type: "STRING" }
+            blessing: { type: Type.STRING }
           },
           required: ["alignmentExplanation", "sefirotMap", "kabbalisticMeditation", "blessing"]
         }
@@ -1621,7 +1635,7 @@ Devuelve el resultado en JSON con el formato:
       activeSefirah
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Tree of Life due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Tree of Life fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralTreeOfLife(birthDate, area, activeSefirah, language);
     res.json({
       ...fallback,
@@ -1677,7 +1691,7 @@ Devuelve el resultado en JSON con el formato:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural Affirmations due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Affirmations fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralAffirmations(userMood, userStress);
     res.json(fallback);
   }
@@ -1747,7 +1761,7 @@ Devuelve la respuesta en formato JSON con la siguiente estructura:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural Article Expansion due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Article Expansion fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralArticleExpansion(title, language);
     res.json(fallback);
   }
@@ -1814,7 +1828,7 @@ Devuelve la respuesta en formato JSON con la siguiente estructura:
       date: new Date().toISOString().split("T")[0]
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Astrology due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Astrology fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralAstrology(lang);
     res.json(fallback);
   }
@@ -2221,7 +2235,7 @@ Devuelve la respuesta en formato JSON con la siguiente estructura:
       sign
     });
   } catch (err: any) {
-    console.warn("Falling back to procedural Zodiac due to Gemini error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Zodiac fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralZodiac(birthDate, lang);
     res.json(fallback);
   }
@@ -2242,7 +2256,7 @@ function getVisits(): number {
   } catch (e) {
     console.error("Error reading visits file, using default:", e);
   }
-  return 12847; // Default initial visits count
+  return 0; // Default initial visits count
 }
 
 function saveVisits(count: number) {
@@ -2381,7 +2395,7 @@ Devuelve el resultado estructurado en JSON con el siguiente formato exacto:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural Angel Oracle due to error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Angel Oracle fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralAngelAdvice(selectedAngel, userQuestion, language || "es");
     res.json(fallback);
   }
@@ -2587,7 +2601,7 @@ Devuelve el resultado estructurado en JSON con el siguiente formato exacto:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural Akashic records due to error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Akashic records fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralAkashicRecord(userName, userBirth, userQuestion, lang);
     res.json(fallback);
   }
@@ -2650,7 +2664,7 @@ Devuelve el resultado estructurado en JSON con el siguiente formato exacto:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural dream interpretation due to error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Dream interpretation fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralDreamInterpretation(description, mood, lang);
     res.json(fallback);
   }
@@ -2699,7 +2713,7 @@ Devuelve el resultado estructurado en JSON con el siguiente formato exacto:
     const result = JSON.parse(response.text || "{}");
     res.json(result);
   } catch (err: any) {
-    console.warn("Falling back to procedural astral travel guide due to error:", err.message || err);
+    console.log(`[Offline Spiritual Mode] Astral travel guide fallback active (status: ${err?.status || "unavailable"}).`);
     const fallback = getProceduralAstralTravel(userIntent, lang);
     res.json(fallback);
   }
@@ -2716,15 +2730,37 @@ function cleanActiveSessions() {
   }
 }
 
+function isSelfExcluded(req?: any): boolean {
+  if (!req) return false;
+  return (
+    req.headers?.["x-zen-exclude-self"] === "true" ||
+    req.query?.excludeSelf === "true" ||
+    req.body?.excludeSelf === true
+  );
+}
+
+function getSessionKey(req?: any): string {
+  if (!req) return "";
+  const headerId = req.headers?.["x-zen-session-id"];
+  const queryId = req.query?.sessionId;
+  const bodyId = req.body?.sessionId;
+  const raw = headerId || queryId || bodyId || req.ip || "";
+  return String(raw).trim();
+}
+
 function getOnlineCount(req?: any): number {
-  if (req && req.ip) {
-    activeSessions.set(req.ip, Date.now());
+  const sessionKey = getSessionKey(req);
+  const excludeSelf = isSelfExcluded(req);
+
+  if (sessionKey) {
+    if (excludeSelf) {
+      activeSessions.delete(sessionKey);
+    } else {
+      activeSessions.set(sessionKey, Date.now());
+    }
   }
   cleanActiveSessions();
-  const now = new Date();
-  const minutes = now.getMinutes() + now.getSeconds() / 60;
-  const fluctuation = Math.round(Math.sin(minutes * Math.PI / 15) * 6) + 19; // 13 to 25
-  return Math.max(activeSessions.size, fluctuation);
+  return activeSessions.size;
 }
 
 app.get("/api/visits", (req, res) => {
@@ -2735,10 +2771,97 @@ app.get("/api/visits", (req, res) => {
 
 app.post("/api/visits/increment", (req, res) => {
   let count = getVisits();
-  count += 1;
-  saveVisits(count);
+  const excludeSelf = isSelfExcluded(req);
+  if (!excludeSelf) {
+    count += 1;
+    saveVisits(count);
+  }
   const online = getOnlineCount(req);
   res.json({ count, online });
+});
+
+app.post("/api/visits/leave", (req, res) => {
+  const sessionKey = getSessionKey(req);
+  if (sessionKey) {
+    activeSessions.delete(sessionKey);
+  }
+  cleanActiveSessions();
+  res.json({ ok: true, online: activeSessions.size });
+});
+
+const MONETIZATION_FILE = path.join(process.cwd(), "monetization.json");
+const DEFAULT_MONETIZATION_CONFIG = {
+  mpAlias: "",
+  mpLink: "https://mpago.la/1LHyBwV",
+  paypalLink: "https://paypal.me/margsaft?locale.x=es_XC&country.x=AR",
+  digitalKitTitle: "",
+  digitalKitDescription: "",
+  digitalKitPrice: "",
+  digitalKitUrl: "",
+};
+
+function sanitizeHttpUrl(value: unknown, fallback = ""): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, 500);
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    // invalid URL
+  }
+  return fallback;
+}
+
+function sanitizeText(value: unknown, maxLen: number): string {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLen);
+}
+
+function getMonetizationConfig() {
+  try {
+    if (fs.existsSync(MONETIZATION_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(MONETIZATION_FILE, "utf-8"));
+      return {
+        mpAlias: sanitizeText(raw.mpAlias, 80),
+        mpLink: sanitizeHttpUrl(raw.mpLink, DEFAULT_MONETIZATION_CONFIG.mpLink) || DEFAULT_MONETIZATION_CONFIG.mpLink,
+        paypalLink: sanitizeHttpUrl(raw.paypalLink, DEFAULT_MONETIZATION_CONFIG.paypalLink) || DEFAULT_MONETIZATION_CONFIG.paypalLink,
+        digitalKitTitle: sanitizeText(raw.digitalKitTitle, 100),
+        digitalKitDescription: sanitizeText(raw.digitalKitDescription, 220),
+        digitalKitPrice: sanitizeText(raw.digitalKitPrice, 32),
+        digitalKitUrl: sanitizeHttpUrl(raw.digitalKitUrl, ""),
+      };
+    }
+  } catch (e) {
+    console.error("Failed to read monetization.json:", e);
+  }
+  return { ...DEFAULT_MONETIZATION_CONFIG };
+}
+
+app.get("/api/monetization-config", (_req, res) => {
+  res.json(getMonetizationConfig());
+});
+
+app.post("/api/monetization-config", (req, res) => {
+  const body = req.body || {};
+  const nextConfig = {
+    mpAlias: sanitizeText(body.mpAlias, 80),
+    mpLink: sanitizeHttpUrl(body.mpLink, DEFAULT_MONETIZATION_CONFIG.mpLink) || DEFAULT_MONETIZATION_CONFIG.mpLink,
+    paypalLink: sanitizeHttpUrl(body.paypalLink, DEFAULT_MONETIZATION_CONFIG.paypalLink) || DEFAULT_MONETIZATION_CONFIG.paypalLink,
+    digitalKitTitle: sanitizeText(body.digitalKitTitle, 100),
+    digitalKitDescription: sanitizeText(body.digitalKitDescription, 220),
+    digitalKitPrice: sanitizeText(body.digitalKitPrice, 32),
+    digitalKitUrl: sanitizeHttpUrl(body.digitalKitUrl, ""),
+  };
+  try {
+    fs.writeFileSync(MONETIZATION_FILE, JSON.stringify(nextConfig, null, 2), "utf-8");
+    res.json({ ok: true, config: nextConfig });
+  } catch (e) {
+    console.error("Failed to write monetization.json:", e);
+    res.status(500).json({ error: "Failed to save monetization config" });
+  }
 });
 
 app.get("/ads.txt", (req, res) => {
@@ -2753,10 +2876,17 @@ app.get("/app-ads.txt", (req, res) => {
 
 // Vite middleware configuration for full-stack SPA
 const startServer = async () => {
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: { server: httpServer },
+        watch: process.env.DISABLE_HMR === "true" ? null : undefined,
+      },
       appType: "spa",
     });
     app.use(vite.middlewares);
@@ -2768,7 +2898,7 @@ const startServer = async () => {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Momentos Zen server running on http://localhost:${PORT}`);
   });
 };

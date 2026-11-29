@@ -51,6 +51,13 @@ import TreeOfLifeVisualizer from "./components/TreeOfLifeVisualizer";
 import { exportReadingAsImage } from "./utils/exportImage";
 import { exportReadingAsPdf } from "./utils/exportPdf";
 import { IntentionSanctuary } from "./components/IntentionSanctuary";
+import { PWAInstallButton } from "./components/PWAInstallButton";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import {
+  CafecitoInvite,
+  MonetizationConfig,
+  DEFAULT_MONETIZATION_CONFIG,
+} from "./components/CafecitoInvite";
 // @ts-ignore
 import kabbalahTreeOfLifeImg from "./assets/images/kabbalah_tree_of_life_1782922797280.jpg";
 // @ts-ignore
@@ -307,17 +314,99 @@ export default function App() {
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
   const [readingsHistory, setReadingsHistory] = useState<any[]>([]);
 
-  // Visitor counter state
-  const [visitorCount, setVisitorCount] = useState<number>(12847);
-  const [onlineCount, setOnlineCount] = useState<number>(18);
+  // Visitor counter state & owner exclusion
+  const [visitorCount, setVisitorCount] = useState<number>(0);
+  const [onlineCount, setOnlineCount] = useState<number>(0);
+  const [excludeSelf, setExcludeSelf] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ownerParam = params.get("owner");
+      if (ownerParam === "1" || ownerParam === "true") {
+        safeLocalStorage.setItem("zen_exclude_owner", "true");
+        return true;
+      }
+      if (ownerParam === "0" || ownerParam === "false") {
+        safeLocalStorage.setItem("zen_exclude_owner", "false");
+        return false;
+      }
+      const saved = safeLocalStorage.getItem("zen_exclude_owner");
+      if (saved === "true") return true;
+      if (saved === "false") return false;
+      return window.location.hostname.includes("ais-dev-");
+    } catch {
+      return false;
+    }
+  });
+  const sessionIdRef = useRef<string>("");
+  if (!sessionIdRef.current) {
+    try {
+      const existing = window.sessionStorage.getItem("zen_session_id");
+      if (existing) {
+        sessionIdRef.current = existing;
+      } else {
+        const generated =
+          typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+            ? crypto.randomUUID()
+            : `zen-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        window.sessionStorage.setItem("zen_session_id", generated);
+        sessionIdRef.current = generated;
+      }
+    } catch {
+      sessionIdRef.current = `zen-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+  }
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [showCoffeeOptions, setShowCoffeeOptions] = useState<boolean>(false);
   const coffeeRef = useRef<HTMLDivElement>(null);
+  const [monetizationConfig, setMonetizationConfig] = useState<MonetizationConfig>(() => {
+    const saved = safeLocalStorage.getItem("zen_monetization_config");
+    if (saved) {
+      try {
+        return { ...DEFAULT_MONETIZATION_CONFIG, ...JSON.parse(saved) };
+      } catch {
+        // fallback to defaults
+      }
+    }
+    return DEFAULT_MONETIZATION_CONFIG;
+  });
+  const [monetizationSaving, setMonetizationSaving] = useState<boolean>(false);
+  const [monetizationSaved, setMonetizationSaved] = useState<boolean>(false);
+  const [gratitudeUnlocked, setGratitudeUnlocked] = useState<boolean>(
+    () => safeLocalStorage.getItem("zen_gratitude_unlocked") === "true"
+  );
+  const handleUnlockGratitude = () => {
+    setGratitudeUnlocked(true);
+    safeLocalStorage.setItem("zen_gratitude_unlocked", "true");
+  };
+  const handleSaveMonetizationConfig = async () => {
+    setMonetizationSaving(true);
+    setMonetizationSaved(false);
+    safeLocalStorage.setItem("zen_monetization_config", JSON.stringify(monetizationConfig));
+    try {
+      const res = await fetch("/api/monetization-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(monetizationConfig),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.config) {
+          setMonetizationConfig(data.config);
+          safeLocalStorage.setItem("zen_monetization_config", JSON.stringify(data.config));
+        }
+      }
+    } catch (e) {
+      console.error("Failed to save monetization config:", e);
+    } finally {
+      setMonetizationSaving(false);
+      setMonetizationSaved(true);
+      setTimeout(() => setMonetizationSaved(false), 3000);
+    }
+  };
   const [langDropdownOpen, setLangDropdownOpen] = useState<boolean>(false);
   const langDropdownRef = useRef<HTMLDivElement>(null);
   const [musicDropdownOpen, setMusicDropdownOpen] = useState<boolean>(false);
   const musicDropdownRef = useRef<HTMLDivElement>(null);
-  const [musicTurnedOff, setMusicTurnedOff] = useState<boolean>(false);
 
   // Reading Speech Synthesis States
   const [readingSpeechText, setReadingSpeechText] = useState<string | null>(null);
@@ -570,7 +659,7 @@ export default function App() {
   const [soundBonfire, setSoundBonfire] = useState<boolean>(false);
   const [soundCosmicWind, setSoundCosmicWind] = useState<boolean>(false);
   const [soundBells, setSoundBells] = useState<boolean>(false);
-  const [soundMusic, setSoundMusic] = useState<boolean>(true);
+  const [soundMusic, setSoundMusic] = useState<boolean>(false);
 
   const [rainVolume, setRainVolume] = useState<number>(0.3);
   const [wavesVolume, setWavesVolume] = useState<number>(0.3);
@@ -723,12 +812,13 @@ export default function App() {
     );
   };
 
+  const hasInitializedMountRef = useRef(false);
+
   // 1. Calculate and Fetch Moon Phase on Mount
   useEffect(() => {
     const todayStr = new Date().toISOString().split("T")[0];
     const localPhase = calculateLocalMoonPhase(todayStr);
     setLunaPhase(localPhase);
-    fetchLunarGuidance(todayStr, localPhase);
 
     // Initial values from localStorage
     const savedStreak = safeLocalStorage.getItem("zen_streak");
@@ -741,8 +831,36 @@ export default function App() {
     if (savedActions) setCompletedActions(JSON.parse(savedActions));
     if (savedHistory) setReadingsHistory(JSON.parse(savedHistory));
 
-    // Increment and fetch visits count from server
-    fetch("/api/visits/increment", { method: "POST" })
+    if (hasInitializedMountRef.current) return;
+    hasInitializedMountRef.current = true;
+
+    fetchLunarGuidance(todayStr, localPhase);
+
+    // Fetch creator monetization config (alias, links, optional digital kit)
+    fetch("/api/monetization-config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data === "object") {
+          const merged = { ...DEFAULT_MONETIZATION_CONFIG, ...data };
+          setMonetizationConfig(merged);
+          safeLocalStorage.setItem("zen_monetization_config", JSON.stringify(merged));
+        }
+      })
+      .catch(() => {});
+
+    // Increment and fetch visits count from server (skipping count if owner excluded)
+    fetch("/api/visits/increment", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-zen-session-id": sessionIdRef.current,
+        "x-zen-exclude-self": String(excludeSelf),
+      },
+      body: JSON.stringify({
+        sessionId: sessionIdRef.current,
+        excludeSelf,
+      }),
+    })
       .then((res) => res.json())
       .then((data) => {
         if (data) {
@@ -757,10 +875,15 @@ export default function App() {
       .catch((err) => console.error("Failed to increment visits:", err));
   }, []);
 
-  // Poll visits and online visitors every 30 seconds
+  // Poll visits and real online visitors every 20 seconds, and leave cleanly on tab close
   useEffect(() => {
     const fetchCounts = () => {
-      fetch("/api/visits")
+      fetch(`/api/visits?sessionId=${encodeURIComponent(sessionIdRef.current)}&excludeSelf=${excludeSelf}`, {
+        headers: {
+          "x-zen-session-id": sessionIdRef.current,
+          "x-zen-exclude-self": String(excludeSelf),
+        },
+      })
         .then((res) => res.json())
         .then((data) => {
           if (data) {
@@ -771,9 +894,25 @@ export default function App() {
         .catch((err) => console.error("Failed to fetch visits/online:", err));
     };
 
-    const interval = setInterval(fetchCounts, 30000);
-    return () => clearInterval(interval);
-  }, []);
+    fetchCounts();
+    const interval = setInterval(fetchCounts, 20000);
+
+    const handlePageLeave = () => {
+      if (navigator.sendBeacon) {
+        const blob = new Blob(
+          [JSON.stringify({ sessionId: sessionIdRef.current })],
+          { type: "application/json" }
+        );
+        navigator.sendBeacon("/api/visits/leave", blob);
+      }
+    };
+
+    window.addEventListener("pagehide", handlePageLeave);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("pagehide", handlePageLeave);
+    };
+  }, [excludeSelf]);
 
   // Save language preference to localStorage
   useEffect(() => {
@@ -1690,43 +1829,15 @@ export default function App() {
     }
   };
 
-  // Play Zen music by default upon first user interaction
-  useEffect(() => {
-    let started = false;
-    const startMusicOnGesture = () => {
-      if (started) return;
-      if (soundMusic && !musicTurnedOff) {
-        initAudioContext();
-        startMusicInternal(musicPreset);
-        started = true;
-      }
-      // Remove listeners
-      window.removeEventListener("click", startMusicOnGesture);
-      window.removeEventListener("touchstart", startMusicOnGesture);
-      window.removeEventListener("mousedown", startMusicOnGesture);
-      window.removeEventListener("keydown", startMusicOnGesture);
-    };
-
-    window.addEventListener("click", startMusicOnGesture);
-    window.addEventListener("touchstart", startMusicOnGesture);
-    window.addEventListener("mousedown", startMusicOnGesture);
-    window.addEventListener("keydown", startMusicOnGesture);
-
-    return () => {
-      window.removeEventListener("click", startMusicOnGesture);
-      window.removeEventListener("touchstart", startMusicOnGesture);
-      window.removeEventListener("mousedown", startMusicOnGesture);
-      window.removeEventListener("keydown", startMusicOnGesture);
-    };
-  }, [soundMusic, musicPreset, musicTurnedOff]);
-
   // Generate procedural loopable Ambient Background Music with customizable presets
   const toggleMusic = () => {
     if (soundMusic) {
       stopMusicInternal();
       setSoundMusic(false);
-      setMusicTurnedOff(true);
-      setMusicDropdownOpen(false);
+    } else {
+      stopAllAmbientSounds();
+      startMusicInternal(musicPreset);
+      setSoundMusic(true);
     }
   };
 
@@ -2796,65 +2907,45 @@ export default function App() {
             </div>
           </div>
 
-          {/* Header Controls (Font Size & Language Selector & Zen Music) */}
+          {/* Header Controls (PWA Install, Zen Music, Font Size & Language Selector) */}
           <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton language={language} />
             {/* Global Zen Music Controller */}
             <div className="relative shrink-0" ref={musicDropdownRef}>
               <button
-                disabled={musicTurnedOff}
-                onClick={() => {
-                  if (!musicTurnedOff) {
-                    setMusicDropdownOpen(!musicDropdownOpen);
-                  }
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all duration-200 text-[10px] font-bold uppercase select-none ${
-                  soundMusic && !musicTurnedOff
-                    ? "bg-emerald-950/40 border-emerald-500/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.2)] cursor-pointer hover:bg-emerald-900/40"
-                    : "bg-slate-900/40 border-slate-800/80 text-slate-500 cursor-not-allowed opacity-40"
+                onClick={() => setMusicDropdownOpen(!musicDropdownOpen)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all duration-200 text-[10px] font-bold uppercase select-none cursor-pointer ${
+                  soundMusic
+                    ? "bg-emerald-950/40 border-emerald-500/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.2)]"
+                    : "bg-slate-900/60 hover:bg-slate-900 border-slate-800 text-slate-300 hover:border-amber-500/30"
                 }`}
                 title={
-                  musicTurnedOff
-                    ? (language === "es"
-                        ? "Música Zen Apagada"
-                        : language === "en"
-                        ? "Zen Music Turned Off"
-                        : language === "pt"
-                        ? "Música Zen Desativada"
-                        : "Zen-Musik Aus")
-                    : (language === "es"
-                        ? "Música Zen de Fondo"
-                        : language === "en"
-                        ? "Background Zen Music"
-                        : language === "pt"
-                        ? "Música Zen de Fundo"
-                        : "Zen-Hintergrundmusik")
+                  language === "es"
+                    ? "Música Zen de Fondo"
+                    : language === "en"
+                    ? "Background Zen Music"
+                    : language === "pt"
+                    ? "Música Zen de Fundo"
+                    : "Zen-Hintergrundmusik"
                 }
               >
                 <motion.div
-                  animate={soundMusic && !musicTurnedOff ? { rotate: 360 } : { rotate: 0 }}
-                  transition={soundMusic && !musicTurnedOff ? { repeat: Infinity, duration: 8, ease: "linear" } : { duration: 0.3 }}
+                  animate={soundMusic ? { rotate: 360 } : { rotate: 0 }}
+                  transition={soundMusic ? { repeat: Infinity, duration: 8, ease: "linear" } : { duration: 0.3 }}
                   className="flex items-center justify-center shrink-0"
                 >
-                  <Music className={`w-3.5 h-3.5 ${soundMusic && !musicTurnedOff ? "text-emerald-400" : "text-slate-500"}`} />
+                  <Music className={`w-3.5 h-3.5 ${soundMusic ? "text-emerald-400" : "text-slate-400"}`} />
                 </motion.div>
                 <span className="tracking-wider">
-                  {musicTurnedOff
-                    ? (language === "es"
-                        ? "Apagada"
-                        : language === "en"
-                        ? "Muted"
-                        : language === "pt"
-                        ? "Desativada"
-                        : "Aus")
-                    : (language === "es"
-                        ? "Música Zen"
-                        : language === "en"
-                        ? "Zen Music"
-                        : language === "pt"
-                        ? "Música Zen"
-                        : "Zen-Musik")}
+                  {language === "es"
+                    ? "Música Zen"
+                    : language === "en"
+                    ? "Zen Music"
+                    : language === "pt"
+                    ? "Música Zen"
+                    : "Zen-Musik"}
                 </span>
-                {soundMusic && !musicTurnedOff && (
+                {soundMusic && (
                   <span className="inline-flex items-center gap-0.5 ml-0.5">
                     <span className="w-0.5 h-2 bg-emerald-400 rounded-full animate-pulse" />
                     <span className="w-0.5 h-3 bg-emerald-400 rounded-full animate-pulse [animation-delay:150ms]" />
@@ -2864,7 +2955,7 @@ export default function App() {
               </button>
 
               <AnimatePresence>
-                {musicDropdownOpen && !musicTurnedOff && (
+                {musicDropdownOpen && (
                   <motion.div
                     initial={{ opacity: 0, y: -8, scale: 0.95 }}
                     animate={{ opacity: 1, y: 4, scale: 1 }}
@@ -2878,9 +2969,15 @@ export default function App() {
                       </span>
                       <button
                         onClick={toggleMusic}
-                        className="px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase transition-all bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 cursor-pointer"
+                        className={`px-2.5 py-1 rounded-lg text-[9px] font-bold uppercase transition-all ${
+                          soundMusic
+                            ? "bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30"
+                            : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30"
+                        }`}
                       >
-                        {language === "es" ? "Apagar" : "Off"}
+                        {soundMusic
+                          ? (language === "es" ? "Apagar" : "Off")
+                          : (language === "es" ? "Encender" : "On")}
                       </button>
                     </div>
 
@@ -2920,6 +3017,10 @@ export default function App() {
                             key={preset.id}
                             onClick={() => {
                               setMusicPreset(preset.id);
+                              if (!soundMusic) {
+                                startMusicInternal(preset.id);
+                                setSoundMusic(true);
+                              }
                             }}
                             className={`px-2 py-1.5 rounded-xl text-[9px] font-bold transition-all border ${
                               musicPreset === preset.id && soundMusic
@@ -4236,23 +4337,16 @@ export default function App() {
                         </div>
 
                         {/* Sound 8: Background Music */}
-                        <div className={`flex flex-col gap-1.5 p-3 rounded-2xl border transition-all ${
-                          musicTurnedOff
-                            ? "bg-slate-950/10 border-slate-950 text-slate-600 opacity-40"
-                            : "bg-slate-950/30 border-slate-900/60"
-                        }`}>
+                        <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-slate-950/30 border border-slate-900/60">
                           <div className="flex justify-between items-center">
                             <button
-                              disabled={musicTurnedOff}
                               onClick={toggleMusic}
                               className={`text-xs font-bold transition-all flex items-center gap-1.5 ${
-                                soundMusic && !musicTurnedOff
-                                  ? "text-emerald-400 cursor-pointer hover:text-emerald-300"
-                                  : "text-slate-500 cursor-not-allowed"
+                                soundMusic ? "text-emerald-400" : "text-slate-400 hover:text-slate-200"
                               }`}
                             >
-                              {soundMusic && !musicTurnedOff ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-                              <span>{dict.soundMusic} {musicTurnedOff && `(${language === "es" ? "Apagada" : "Off"})`}</span>
+                              {soundMusic ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                              <span>{dict.soundMusic}</span>
                             </button>
                             <span className="text-[10px] font-bold text-slate-500">{Math.round(musicVolume * 100)}%</span>
                           </div>
@@ -4263,52 +4357,48 @@ export default function App() {
                             step="0.05"
                             value={musicVolume}
                             onChange={(e) => setMusicVolume(parseFloat(e.target.value))}
-                            disabled={!soundMusic || musicTurnedOff}
+                            disabled={!soundMusic}
                             className="w-full accent-emerald-500 bg-slate-800/40 h-1 rounded-lg appearance-none cursor-pointer disabled:opacity-40"
                           />
 
                           {/* Music Presets Pill Buttons */}
                           <div className="flex flex-wrap gap-1 mt-1.5 pt-1.5 border-t border-slate-900/40">
                             <button
-                              disabled={musicTurnedOff}
                               onClick={() => setMusicPreset("celestial")}
                               className={`text-[10px] px-2 py-0.5 rounded-full border transition-all ${
-                                musicPreset === "celestial" && !musicTurnedOff
+                                musicPreset === "celestial"
                                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700"
                               }`}
                             >
                               ✨ Celestial
                             </button>
                             <button
-                              disabled={musicTurnedOff}
                               onClick={() => setMusicPreset("solfeggio")}
                               className={`text-[10px] px-2 py-0.5 rounded-full border transition-all ${
-                                musicPreset === "solfeggio" && !musicTurnedOff
+                                musicPreset === "solfeggio"
                                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700"
                               }`}
                             >
                               🎵 528/432Hz
                             </button>
                             <button
-                              disabled={musicTurnedOff}
                               onClick={() => setMusicPreset("cosmic")}
                               className={`text-[10px] px-2 py-0.5 rounded-full border transition-all ${
-                                musicPreset === "cosmic" && !musicTurnedOff
+                                musicPreset === "cosmic"
                                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700"
                               }`}
                             >
                               🌌 Space
                             </button>
                             <button
-                              disabled={musicTurnedOff}
                               onClick={() => setMusicPreset("pentatonic")}
                               className={`text-[10px] px-2 py-0.5 rounded-full border transition-all ${
-                                musicPreset === "pentatonic" && !musicTurnedOff
+                                musicPreset === "pentatonic"
                                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  : "border-slate-800/60 text-slate-400 hover:text-slate-200 hover:border-slate-700"
                               }`}
                             >
                               🎋 Zen
@@ -4665,6 +4755,15 @@ export default function App() {
                                 </p>
                               </div>
                             )}
+
+                            <CafecitoInvite
+                              language={language}
+                              config={monetizationConfig}
+                              variant="post-reading"
+                              unlocked={gratitudeUnlocked}
+                              onUnlock={handleUnlockGratitude}
+                              contextLabel={language === "en" ? "Meditation Sanctuary" : language === "pt" ? "Santuário Zen" : "Momento de Gratitud"}
+                            />
                           </div>
                         );
                       })()}
@@ -4900,6 +4999,156 @@ export default function App() {
                             ? "Current endpoint: https://formspree.io/f/" + guestbookFormspreeId
                             : "Enlace de envío actual: https://formspree.io/f/" + guestbookFormspreeId}
                         </span>
+                      </div>
+                    </div>
+
+                    {/* Section 3: Cafecito Humeante & Kit Digital Automático */}
+                    <div className="border-t border-slate-900 pt-4 flex flex-col gap-3">
+                      <h5 className="text-[11px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <span className="text-sm">☕</span>
+                        {language === "en"
+                          ? "Steaming Coffee & Automated Digital Kit"
+                          : language === "pt"
+                          ? "Cafezinho & Kit Digital Automático"
+                          : "Cafecito Humeante & Kit Digital Automático"}
+                      </h5>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        {language === "en"
+                          ? "Set your Mercado Pago alias (shown with 1-click copy) and optionally a Digital Kit (PDF/audio bundle with automated checkout redirect) visible across all readings."
+                          : language === "pt"
+                          ? "Configure seu alias/chave (copiar em 1 clique) e, se desejar, um Kit Digital com entrega automática."
+                          : "Configura tu Alias/CVU (para que puedan copiarlo en 1 clic sin fricción) y, si querés, sumá un Kit Digital descargable con enlace directo de cobro/entrega automática."}
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[10px] font-bold text-slate-400">
+                            {language === "en" ? "Mercado Pago Alias / CVU" : "Alias / CVU de Mercado Pago"}
+                          </label>
+                          <input
+                            type="text"
+                            value={monetizationConfig.mpAlias}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, mpAlias: e.target.value }))
+                            }
+                            placeholder="Ej: momentos.zen.mp"
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500 font-mono"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[10px] font-bold text-slate-400">
+                            {language === "en" ? "Mercado Pago Link" : "Enlace Mercado Pago"}
+                          </label>
+                          <input
+                            type="url"
+                            value={monetizationConfig.mpLink}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, mpLink: e.target.value }))
+                            }
+                            placeholder="https://mpago.la/..."
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1 sm:col-span-2">
+                          <label className="text-[10px] font-bold text-slate-400">
+                            {language === "en" ? "PayPal Link" : "Enlace PayPal"}
+                          </label>
+                          <input
+                            type="url"
+                            value={monetizationConfig.paypalLink}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, paypalLink: e.target.value }))
+                            }
+                            placeholder="https://paypal.me/..."
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[10px] font-bold text-purple-300">
+                            {language === "en" ? "Digital Kit Title (optional)" : "Título del Kit Digital (opcional)"}
+                          </label>
+                          <input
+                            type="text"
+                            value={monetizationConfig.digitalKitTitle}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, digitalKitTitle: e.target.value }))
+                            }
+                            placeholder="Ej: Diario de Tarot & Rituales Lunares (PDF)"
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[10px] font-bold text-purple-300">
+                            {language === "en" ? "Price Label (optional)" : "Precio visible (opcional)"}
+                          </label>
+                          <input
+                            type="text"
+                            value={monetizationConfig.digitalKitPrice}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, digitalKitPrice: e.target.value }))
+                            }
+                            placeholder="Ej: $4.900 ARS / USD $5"
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1 sm:col-span-2">
+                          <label className="text-[10px] font-bold text-purple-300">
+                            {language === "en" ? "Short Description (optional)" : "Descripción breve (opcional)"}
+                          </label>
+                          <input
+                            type="text"
+                            value={monetizationConfig.digitalKitDescription}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, digitalKitDescription: e.target.value }))
+                            }
+                            placeholder="Ej: Descarga inmediata al completar tu aporte, sin esperas."
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-col gap-1 sm:col-span-2">
+                          <label className="text-[10px] font-bold text-purple-300">
+                            {language === "en" ? "Checkout / Download URL (optional)" : "Enlace de pago con descarga automática (opcional)"}
+                          </label>
+                          <input
+                            type="url"
+                            value={monetizationConfig.digitalKitUrl}
+                            onChange={(e) =>
+                              setMonetizationConfig((prev) => ({ ...prev, digitalKitUrl: e.target.value }))
+                            }
+                            placeholder="https://mpago.la/... (con URL de retorno al archivo)"
+                            className="bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        {monetizationSaved ? (
+                          <span className="text-[11px] font-bold text-emerald-400">
+                            ✅ {language === "en" ? "Saved for all visitors!" : "¡Guardado para todos los visitantes!"}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-slate-500">
+                            {language === "en"
+                              ? "Leave Digital Kit empty if you only want Cafecito."
+                              : "Dejá el Kit Digital vacío si solo querés mostrar Cafecito."}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          disabled={monetizationSaving}
+                          onClick={handleSaveMonetizationConfig}
+                          className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-slate-950 font-extrabold text-xs transition-all cursor-pointer shadow-md active:scale-95"
+                        >
+                          {monetizationSaving
+                            ? (language === "en" ? "Saving..." : "Guardando...")
+                            : (language === "en" ? "Save Cafecito & Kit" : "Guardar Cafecito y Kit")}
+                        </button>
                       </div>
                     </div>
                   </motion.div>
@@ -5416,6 +5665,24 @@ export default function App() {
                     {tarotReading.advice}
                   </p>
                 </motion.div>
+
+                <CafecitoInvite
+                  language={language}
+                  config={monetizationConfig}
+                  variant="post-reading"
+                  unlocked={gratitudeUnlocked}
+                  onUnlock={handleUnlockGratitude}
+                  onDownloadPdf={() =>
+                    exportReadingAsPdf(
+                      "tarot",
+                      language === "en" ? "Therapeutic Tarot" : language === "pt" ? "Tarot Terapêutico" : language === "de" ? "Therapeutisches Tarot" : "Tarot Terapéutico",
+                      tarotQuestion,
+                      tarotReading,
+                      language
+                    )
+                  }
+                  contextLabel="Tarot"
+                />
               </motion.div>
             )}
           </div>
@@ -5687,6 +5954,24 @@ export default function App() {
                     {runesReading.advice}
                   </p>
                 </motion.div>
+
+                <CafecitoInvite
+                  language={language}
+                  config={monetizationConfig}
+                  variant="post-reading"
+                  unlocked={gratitudeUnlocked}
+                  onUnlock={handleUnlockGratitude}
+                  onDownloadPdf={() =>
+                    exportReadingAsPdf(
+                      "runas",
+                      language === "en" ? "Ancestral Runes" : language === "pt" ? "Runas Ancestrais" : language === "de" ? "Ahnenschrift-Runen" : "Runas Ancestrales",
+                      runesQuestion,
+                      runesReading,
+                      language
+                    )
+                  }
+                  contextLabel="Runas"
+                />
               </motion.div>
             )}
           </div>
@@ -5920,6 +6205,24 @@ export default function App() {
                     "{treeReading.blessing}"
                   </p>
                 </div>
+
+                <CafecitoInvite
+                  language={language}
+                  config={monetizationConfig}
+                  variant="post-reading"
+                  unlocked={gratitudeUnlocked}
+                  onUnlock={handleUnlockGratitude}
+                  onDownloadPdf={() =>
+                    exportReadingAsPdf(
+                      "arbol",
+                      language === "en" ? "Tree of Life Alignment" : language === "pt" ? "Alinhamento da Árvore da Vida" : "Alineación del Árbol de la Vida",
+                      `Nacimiento: ${treeBirth || ""} | Área: ${treeArea || "General"}`,
+                      treeReading,
+                      language
+                    )
+                  }
+                  contextLabel="Árbol de la Vida"
+                />
               </div>
             )}
           </div>
@@ -6125,6 +6428,24 @@ export default function App() {
                     {numerologyReading.cosmicAdvice}
                   </p>
                 </div>
+
+                <CafecitoInvite
+                  language={language}
+                  config={monetizationConfig}
+                  variant="post-reading"
+                  unlocked={gratitudeUnlocked}
+                  onUnlock={handleUnlockGratitude}
+                  onDownloadPdf={() =>
+                    exportReadingAsPdf(
+                      "numerologia",
+                      language === "en" ? "Pythagorean Numerology" : language === "pt" ? "Numerologia Pitagórica" : "Numerología Pitagórica",
+                      `Nombre: ${numName || ""} | Nacimiento: ${numBirth || ""}`,
+                      numerologyReading,
+                      language
+                    )
+                  }
+                  contextLabel="Numerología"
+                />
               </div>
             )}
           </div>
@@ -6579,6 +6900,24 @@ export default function App() {
                         {language === "en" ? "Receive another message" : language === "pt" ? "Receber outro conselho" : "Recibir otra guía"}
                       </button>
                     </div>
+
+                    <CafecitoInvite
+                      language={language}
+                      config={monetizationConfig}
+                      variant="post-reading"
+                      unlocked={gratitudeUnlocked}
+                      onUnlock={handleUnlockGratitude}
+                      onDownloadPdf={() =>
+                        exportReadingAsPdf(
+                          "angeles",
+                          language === "en" ? "Channeled Angelic Guidance" : language === "pt" ? "Orientação Angélica" : "Mensaje de los Ángeles",
+                          language === "en" ? "Sensing Energetic Frequency" : language === "pt" ? "Sintonização de Frequência" : "Sintonización de Frecuencia Energética",
+                          angelsReading,
+                          language
+                        )
+                      }
+                      contextLabel="Ángeles"
+                    />
                   </div>
                 </div>
               )}
@@ -6774,41 +7113,20 @@ export default function App() {
           </button>
 
           <div
-            className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-slate-950/95 backdrop-blur-md border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 shadow-2xl z-50 min-w-[210px] border-amber-500/30 transition-all duration-300 origin-bottom ${
+            className={`absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-slate-950/95 backdrop-blur-md border border-amber-500/30 rounded-2xl p-4 flex flex-col gap-2 shadow-2xl z-50 w-[300px] sm:w-[360px] max-w-[92vw] max-h-[75vh] overflow-y-auto text-left transition-all duration-300 origin-bottom ${
               showCoffeeOptions
                 ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
                 : "opacity-0 translate-y-2 scale-95 pointer-events-none"
             }`}
           >
-            <div className="text-[10px] text-slate-400 font-bold text-center uppercase tracking-wider border-b border-slate-900 pb-2 mb-1">
-              {language === "en" ? "Support the project" : language === "pt" ? "Apoiar o projeto" : "Apoyar al proyecto"}
-            </div>
-            
-            {/* Mercado Pago */}
-            <a
-              href="https://mpago.la/1LHyBwV"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setShowCoffeeOptions(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-amber-300 hover:text-white hover:bg-amber-500/10 border border-amber-500/10 hover:border-amber-500/40 rounded-xl transition-all duration-300 cursor-pointer select-none"
-              title={language === "en" ? "Mercado Pago (Argentina)" : "Mercado Pago (Argentina)"}
-            >
-              <span className="text-sm">🇦🇷</span>
-              <span>Mercado Pago</span>
-            </a>
-
-            {/* PayPal */}
-            <a
-              href="https://paypal.me/margsaft?locale.x=es_XC&country.x=AR"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setShowCoffeeOptions(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-sky-300 hover:text-white hover:bg-sky-500/10 border border-sky-500/10 hover:border-sky-500/40 rounded-xl transition-all duration-300 cursor-pointer select-none"
-              title={language === "en" ? "PayPal (International)" : "PayPal (Internacional)"}
-            >
-              <span className="text-sm">🌎</span>
-              <span>PayPal</span>
-            </a>
+            <CafecitoInvite
+              language={language}
+              config={monetizationConfig}
+              variant="footer-modal"
+              unlocked={gratitudeUnlocked}
+              onUnlock={handleUnlockGratitude}
+              onClose={() => setShowCoffeeOptions(false)}
+            />
           </div>
         </div>
 
@@ -6882,6 +7200,32 @@ export default function App() {
 
               <div className="flex flex-col gap-2.5 mt-2">
                 <button
+                  onClick={() => {
+                    const next = !excludeSelf;
+                    setExcludeSelf(next);
+                    safeLocalStorage.setItem("zen_exclude_owner", String(next));
+                  }}
+                  className={`w-full border font-bold text-xs py-2.5 px-3 rounded-xl transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                    excludeSelf
+                      ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                      : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
+                  }`}
+                >
+                  <span>
+                    {language === "en"
+                      ? "Exclude my device from counters"
+                      : language === "pt"
+                      ? "Excluir meu dispositivo dos contadores"
+                      : language === "de"
+                      ? "Mein Gerät von Zählern ausschließen"
+                      : "Excluir mi dispositivo del contador"}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900/80">
+                    {excludeSelf ? "ON" : "OFF"}
+                  </span>
+                </button>
+
+                <button
                   onClick={handleReturnHome}
                   className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
                 >
@@ -6906,6 +7250,7 @@ export default function App() {
           </div>
         )}
       </AnimatePresence>
+      <OfflineIndicator language={language} />
     </div>
   );
 }
