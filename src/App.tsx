@@ -35,7 +35,7 @@ import {
   Music,
   Share2,
 } from "lucide-react";
-import { DICTIONARY, MINDFULNESS_ARTICLES_LOCALIZED, VOICE_SCRIPTS } from "./dictionary";
+import { DICTIONARY, MINDFULNESS_ARTICLES_LOCALIZED, VOICE_SCRIPTS, type AppLanguage } from "./dictionary";
 import { MEDITATION_PACKS, PACK_LABELS } from "./meditationPacks";
 import { TwinkleText } from "./components/TwinkleText";
 import { AstrologyTab } from "./components/AstrologyTab";
@@ -78,7 +78,7 @@ function MovingDigit() {
 
 interface VoicePlayerButtonProps {
   text: string;
-  language: "es" | "en" | "pt" | "de";
+  language: AppLanguage;
   readingSpeechPlaying: boolean;
   readingSpeechText: string | null;
   speakReadingResult: (text: string) => void;
@@ -96,8 +96,8 @@ function VoicePlayerButton({
   const isPlaying = readingSpeechPlaying && readingSpeechText === text;
   
   const label = isPlaying
-    ? (language === "en" ? "Stop Voice" : language === "pt" ? "Parar Voz" : language === "de" ? "Stoppen" : "Detener Voz")
-    : (language === "en" ? "Listen" : language === "pt" ? "Ouvir Leitura" : language === "de" ? "Anhören" : "Escuchar Lectura");
+    ? (language === "en" ? "Stop Voice" : language === "pt" ? "Parar Voz" : language === "de" ? "Stoppen" : language === "fr" ? "Arrêter la Voix" : language === "zh" ? "停止朗读" : "Detener Voz")
+    : (language === "en" ? "Listen" : language === "pt" ? "Ouvir Leitura" : language === "de" ? "Anhören" : language === "fr" ? "Écouter" : language === "zh" ? "收听解读" : "Escuchar Lectura");
 
   return (
     <button
@@ -187,9 +187,9 @@ export default function App() {
     }
     safeLocalStorage.setItem("zen_font_size", fontSize);
   }, [fontSize]);
-  const [language, setLanguage] = useState<"es" | "en" | "pt" | "de">(() => {
+  const [language, setLanguage] = useState<AppLanguage>(() => {
     const saved = safeLocalStorage.getItem("zen_language");
-    if (saved && (saved === "es" || saved === "en" || saved === "pt" || saved === "de")) {
+    if (saved && (saved === "es" || saved === "en" || saved === "pt" || saved === "de" || saved === "fr" || saved === "zh")) {
       return saved;
     }
     
@@ -203,6 +203,8 @@ export default function App() {
         if (normalized === "en") return "en";
         if (normalized === "pt") return "pt";
         if (normalized === "de") return "de";
+        if (normalized === "fr") return "fr";
+        if (normalized === "zh") return "zh";
       }
     }
     
@@ -575,7 +577,7 @@ export default function App() {
     const newMessage = {
       id: "user-" + Date.now(),
       name: guestbookName,
-      city: guestbookCity || (language === "en" ? "Earth Temple" : language === "pt" ? "Templo da Terra" : "Templo de la Tierra"),
+      city: guestbookCity || (language === "en" ? "Earth Temple" : language === "pt" ? "Templo da Terra" : language === "de" ? "Erdentempel" : language === "fr" ? "Temple de la Terre" : language === "zh" ? "地球圣殿" : "Templo de la Tierra"),
       message: guestbookMessage,
       date: new Date().toISOString(),
       avatar: randomAvatar,
@@ -800,14 +802,24 @@ export default function App() {
     if (!playMusic && soundMusic) toggleMusic();
 
     // Trigger toast notification
-    const pName = preset === "rainforest" ? (language === "en" ? "Rainforest" : "Selva Lluviosa")
-                : preset === "midnight_zen" ? (language === "en" ? "Midnight Zen" : "Zen de Medianoche")
-                : preset === "campfires" ? (language === "en" ? "Campfire Tales" : "Fogata Nocturna")
-                : preset === "cosmic" ? (language === "en" ? "Cosmic Voyage" : "Viaje Cósmico")
-                : (language === "en" ? "Sacred Ocean" : "Océano Sagrado");
+    const pName = preset === "rainforest" ? (language === "en" ? "Rainforest" : language === "pt" ? "Floresta Chuvosa" : language === "de" ? "Regenwald" : language === "fr" ? "Forêt Tropicale" : language === "zh" ? "雨林" : "Selva Lluviosa")
+                : preset === "midnight_zen" ? (language === "en" ? "Midnight Zen" : language === "pt" ? "Zen da Meia-Noite" : language === "de" ? "Mitternachts-Zen" : language === "fr" ? "Zen de Minuit" : language === "zh" ? "午夜禅境" : "Zen de Medianoche")
+                : preset === "campfires" ? (language === "en" ? "Campfire Tales" : language === "pt" ? "Fogueira Noturna" : language === "de" ? "Lagerfeuer" : language === "fr" ? "Feu de Camp" : language === "zh" ? "夜间篝火" : "Fogata Nocturna")
+                : preset === "cosmic" ? (language === "en" ? "Cosmic Voyage" : language === "pt" ? "Viagem Cósmica" : language === "de" ? "Kosmische Reise" : language === "fr" ? "Voyage Cosmique" : language === "zh" ? "宇宙之旅" : "Viaje Cósmico")
+                : (language === "en" ? "Sacred Ocean" : language === "pt" ? "Oceano Sagrado" : language === "de" ? "Heiliger Ozean" : language === "fr" ? "Océan Sacré" : language === "zh" ? "神圣海洋" : "Océano Sagrado");
 
     triggerCustomNotification(
-      language === "en" ? `Soundscape "${pName}" activated successfully!` : `¡Paisaje sonoro "${pName}" activado con éxito!`,
+      language === "en"
+        ? `Soundscape "${pName}" activated successfully!`
+        : language === "pt"
+        ? `Paisagem sonora "${pName}" ativada com sucesso!`
+        : language === "de"
+        ? `Klanglandschaft "${pName}" erfolgreich aktiviert!`
+        : language === "fr"
+        ? `Paysage sonore « ${pName} » activé avec succès !`
+        : language === "zh"
+        ? `已成功开启声景“${pName}”！`
+        : `¡Paisaje sonoro "${pName}" activado con éxito!`,
       "success"
     );
   };
@@ -1148,6 +1160,12 @@ export default function App() {
           ? "Reading shared successfully!" 
           : language === "pt" 
           ? "Leitura compartilhada com sucesso!" 
+          : language === "de"
+          ? "Lesung erfolgreich geteilt!"
+          : language === "fr"
+          ? "Lecture partagée avec succès !"
+          : language === "zh"
+          ? "已成功分享解读！"
           : "¡Lectura compartida con éxito!";
         triggerCustomNotification(successMsg);
       } catch (err: any) {
@@ -1161,13 +1179,19 @@ export default function App() {
   };
 
   const fallbackCopyToClipboard = (title: string, text: string, url: string) => {
-    const combined = `${text}\n\n${language === "en" ? "Check out your Zen reading here:" : language === "pt" ? "Veja a sua leitura Zen aqui:" : "Mira tu lectura Zen aquí:"} ${url}`;
+    const combined = `${text}\n\n${language === "en" ? "Check out your Zen reading here:" : language === "pt" ? "Veja a sua leitura Zen aqui:" : language === "de" ? "Sieh dir deine Zen-Lesung hier an:" : language === "fr" ? "Découvrez votre lecture Zen ici :" : language === "zh" ? "在此查看你的禅意解读：" : "Mira tu lectura Zen aquí:"} ${url}`;
     navigator.clipboard.writeText(combined)
       .then(() => {
         const copyMsg = language === "en"
           ? "Copied to clipboard! Share it with your friends."
           : language === "pt"
           ? "Copiado para a área de transferência! Compartilhe com seus amigos."
+          : language === "de"
+          ? "In die Zwischenablage kopiert! Teile es mit deinen Freunden."
+          : language === "fr"
+          ? "Copié dans le presse-papiers ! Partagez-le avec vos amis."
+          : language === "zh"
+          ? "已复制到剪贴板！快分享给好友吧。"
           : "¡Copiado al portapapeles! Compártelo con tus amigos.";
         triggerCustomNotification(copyMsg);
       })
@@ -1176,6 +1200,12 @@ export default function App() {
           ? "Could not copy text automatically. Please select and copy."
           : language === "pt"
           ? "Não foi possível copiar o texto automaticamente."
+          : language === "de"
+          ? "Text konnte nicht automatisch kopiert werden."
+          : language === "fr"
+          ? "Impossible de copier le texte automatiquement."
+          : language === "zh"
+          ? "无法自动复制文本，请手动选择复制。"
           : "No se pudo copiar el texto automáticamente.";
         triggerCustomNotification(errMsg);
       });
@@ -1422,8 +1452,8 @@ export default function App() {
 
         // Save to historic readings
         saveReadingToHistory(
-          language === "en" ? "Angel Oracle" : language === "pt" ? "Oráculo de Anjos" : "Oráculo de Ángeles",
-          angelsQuestion || (language === "en" ? "General Message" : language === "pt" ? "Mensagem Geral" : "Mensaje General"),
+          language === "en" ? "Angel Oracle" : language === "pt" ? "Oráculo de Anjos" : language === "de" ? "Engelorakel" : language === "fr" ? "Oracle des Anges" : language === "zh" ? "天使神谕" : "Oráculo de Ángeles",
+          angelsQuestion || (language === "en" ? "General Message" : language === "pt" ? "Mensagem Geral" : language === "de" ? "Allgemeine Botschaft" : language === "fr" ? "Message Général" : language === "zh" ? "综合指引" : "Mensaje General"),
           data.coreMessage
         );
 
@@ -1445,9 +1475,11 @@ export default function App() {
 
   // 11. Helper to save readings in client-side history (localStorage)
   const saveReadingToHistory = (type: string, query: string, summary: string) => {
+    const dateLocale =
+      language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "de" ? "de-DE" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "es-ES";
     const newRecord = {
       id: Date.now(),
-      date: new Date().toLocaleDateString("es-ES"),
+      date: new Date().toLocaleDateString(dateLocale),
       type,
       query: query || "Alineación General",
       summary
@@ -1544,6 +1576,21 @@ export default function App() {
       else if (phase === "hold1") text = "Prenda a respiração";
       else if (phase === "exhale") text = "Expire devagar";
       else if (phase === "hold2") text = "Mantenha o vazio";
+    } else if (language === "de") {
+      if (phase === "inhale") text = "Tief einatmen";
+      else if (phase === "hold1") text = "Atem anhalten";
+      else if (phase === "exhale") text = "Langsam ausatmen";
+      else if (phase === "hold2") text = "In der Leere ruhen";
+    } else if (language === "fr") {
+      if (phase === "inhale") text = "Inspirez profondément";
+      else if (phase === "hold1") text = "Retenez votre souffle";
+      else if (phase === "exhale") text = "Expirez lentement";
+      else if (phase === "hold2") text = "Restez poumons vides";
+    } else if (language === "zh") {
+      if (phase === "inhale") text = "深吸气";
+      else if (phase === "hold1") text = "屏住呼吸";
+      else if (phase === "exhale") text = "缓缓呼气";
+      else if (phase === "hold2") text = "保持空灵";
     } else { // default "es"
       if (phase === "inhale") text = "Inhala profundamente";
       else if (phase === "hold1") text = "Retén el aire";
@@ -1553,7 +1600,7 @@ export default function App() {
 
     if (!text) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "es-ES";
+    utterance.lang = language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "de" ? "de-DE" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "es-ES";
     utterance.rate = 0.95;
     utterance.pitch = 1.0;
 
@@ -2441,7 +2488,7 @@ export default function App() {
     const utterance = new SpeechSynthesisUtterance(text);
     activeUtteranceRef.current = utterance;
     // Use neutral Spanish (es-MX) instead of Castilian (es-ES) for neutral voice fallback
-    utterance.lang = langCode === "en" ? "en-US" : langCode === "pt" ? "pt-BR" : "es-MX";
+    utterance.lang = langCode === "en" ? "en-US" : langCode === "pt" ? "pt-BR" : langCode === "de" ? "de-DE" : langCode === "fr" ? "fr-FR" : langCode === "zh" ? "zh-CN" : "es-MX";
     utterance.rate = 0.82; // beautiful, slow, relaxed meditative reading pace
     utterance.pitch = 0.80; // slightly lower, deeper pitch for a warmer, calmer, deeper voice
 
@@ -2533,7 +2580,7 @@ export default function App() {
     utterance.rate = 0.84; // Perfect cadence for deep, wise listening
 
     // Language
-    utterance.lang = language === "en" ? "en-US" : language === "pt" ? "pt-BR" : "es-MX";
+    utterance.lang = language === "en" ? "en-US" : language === "pt" ? "pt-BR" : language === "de" ? "de-DE" : language === "fr" ? "fr-FR" : language === "zh" ? "zh-CN" : "es-MX";
 
     // Select the best deep/neutral voice
     const voices = window.speechSynthesis.getVoices();
@@ -2868,7 +2915,7 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             className="flex items-center gap-3 cursor-pointer select-none hover:opacity-90 active:scale-95 transition-all"
-            title={language === "es" ? "Volver al Inicio" : language === "en" ? "Go to Home" : language === "pt" ? "Ir para o Início" : "Zur Startseite"}
+            title={language === "es" ? "Volver al Inicio" : language === "en" ? "Go to Home" : language === "pt" ? "Ir para o Início" : language === "de" ? "Zur Startseite" : language === "fr" ? "Retour à l'Accueil" : "返回首页"}
           >
             <motion.div
               className="w-14 h-14 rounded-full bg-slate-900 border-2 border-emerald-500/40 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_15px_rgba(16,185,129,0.3)]"
@@ -2900,7 +2947,7 @@ export default function App() {
                 <TwinkleText text={dict.title} glowColor="rgba(249, 168, 37, 0.5)" />
                 {activeTab !== "inicio" && (
                   <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 rounded-full ml-1 select-none">
-                    {language === "es" ? "Volver" : language === "en" ? "Home" : language === "pt" ? "Voltar" : "Zurück"}
+                    {language === "es" ? "Volver" : language === "en" ? "Home" : language === "pt" ? "Voltar" : language === "de" ? "Zurück" : language === "fr" ? "Accueil" : "首页"}
                   </span>
                 )}
               </h1>
@@ -2926,7 +2973,11 @@ export default function App() {
                     ? "Background Zen Music"
                     : language === "pt"
                     ? "Música Zen de Fundo"
-                    : "Zen-Hintergrundmusik"
+                    : language === "de"
+                    ? "Zen-Hintergrundmusik"
+                    : language === "fr"
+                    ? "Musique Zen de Fond"
+                    : "禅意背景音乐"
                 }
               >
                 <motion.div
@@ -2943,7 +2994,11 @@ export default function App() {
                     ? "Zen Music"
                     : language === "pt"
                     ? "Música Zen"
-                    : "Zen-Musik"}
+                    : language === "de"
+                    ? "Zen-Musik"
+                    : language === "fr"
+                    ? "Musique Zen"
+                    : "禅意音乐"}
                 </span>
                 {soundMusic && (
                   <span className="inline-flex items-center gap-0.5 ml-0.5">
@@ -2965,7 +3020,7 @@ export default function App() {
                   >
                     <div className="flex justify-between items-center pb-2 border-b border-slate-900/60">
                       <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                        {language === "es" ? "Música de Fondo" : "Background Music"}
+                        {language === "es" ? "Música de Fondo" : language === "pt" ? "Música de Fundo" : language === "de" ? "Hintergrundmusik" : language === "fr" ? "Musique de Fond" : language === "zh" ? "背景音乐" : "Background Music"}
                       </span>
                       <button
                         onClick={toggleMusic}
@@ -2976,15 +3031,15 @@ export default function App() {
                         }`}
                       >
                         {soundMusic
-                          ? (language === "es" ? "Apagar" : "Off")
-                          : (language === "es" ? "Encender" : "On")}
+                          ? (language === "es" ? "Apagar" : language === "pt" ? "Desligar" : language === "de" ? "Aus" : language === "fr" ? "Éteindre" : language === "zh" ? "关闭" : "Off")
+                          : (language === "es" ? "Encender" : language === "pt" ? "Ligar" : language === "de" ? "An" : language === "fr" ? "Allumer" : language === "zh" ? "开启" : "On")}
                       </button>
                     </div>
 
                     {/* Volume slider */}
                     <div className="flex flex-col gap-1.5">
                       <div className="flex justify-between text-[9px] font-bold text-slate-500">
-                        <span>{language === "es" ? "VOLUMEN" : "VOLUME"}</span>
+                        <span>{language === "es" ? "VOLUMEN" : language === "pt" ? "VOLUME" : language === "de" ? "LAUTSTÄRKE" : language === "fr" ? "VOLUME" : language === "zh" ? "音量" : "VOLUME"}</span>
                         <span>{Math.round(musicVolume * 100)}%</span>
                       </div>
                       <input
@@ -3004,14 +3059,14 @@ export default function App() {
                     {/* Preset selector */}
                     <div className="flex flex-col gap-2">
                       <span className="text-[9px] font-bold text-slate-500 tracking-wider">
-                        {language === "es" ? "atmósfera espiritual" : "spiritual atmosphere"}
+                        {language === "es" ? "atmósfera espiritual" : language === "pt" ? "atmosfera espiritual" : language === "de" ? "spirituelle Atmosphäre" : language === "fr" ? "atmosphère spirituelle" : language === "zh" ? "灵性氛围" : "spiritual atmosphere"}
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
                         {[
-                          { id: "celestial", label_es: "Celestial", label_en: "Celestial" },
-                          { id: "solfeggio", label_es: "Solfeggio", label_en: "Solfeggio" },
-                          { id: "cosmic", label_es: "Cósmico", label_en: "Cosmic" },
-                          { id: "pentatonic", label_es: "Pentatónica", label_en: "Pentatonic" },
+                          { id: "celestial", label_es: "Celestial", label_en: "Celestial", label_pt: "Celestial", label_de: "Himmlisch", label_fr: "Céleste", label_zh: "天籁" },
+                          { id: "solfeggio", label_es: "Solfeggio", label_en: "Solfeggio", label_pt: "Solfeggio", label_de: "Solfeggio", label_fr: "Solfeggio", label_zh: "视唱音阶" },
+                          { id: "cosmic", label_es: "Cósmico", label_en: "Cosmic", label_pt: "Cósmico", label_de: "Kosmisch", label_fr: "Cosmique", label_zh: "宇宙" },
+                          { id: "pentatonic", label_es: "Pentatónica", label_en: "Pentatonic", label_pt: "Pentatônica", label_de: "Pentatonisch", label_fr: "Pentatonique", label_zh: "五声音阶" },
                         ].map((preset) => (
                           <button
                             key={preset.id}
@@ -3028,7 +3083,7 @@ export default function App() {
                                 : "bg-slate-900 border-slate-900 text-slate-400 hover:text-slate-200"
                             }`}
                           >
-                            {language === "es" ? preset.label_es : preset.label_en}
+                            {language === "es" ? preset.label_es : language === "pt" ? preset.label_pt : language === "de" ? preset.label_de : language === "fr" ? preset.label_fr : language === "zh" ? preset.label_zh : preset.label_en}
                           </button>
                         ))}
                       </div>
@@ -3055,16 +3110,20 @@ export default function App() {
                   ? "Change font size"
                   : language === "pt"
                   ? "Alterar tamanho da fonte"
-                  : "Schriftgröße ändern"
+                  : language === "de"
+                  ? "Schriftgröße ändern"
+                  : language === "fr"
+                  ? "Changer la taille du texte"
+                  : "调整字体大小"
               }
             >
               <span className="text-xs font-serif font-black text-amber-400">aA</span>
               <span className="text-[9px] tracking-wider text-slate-200">
                 {fontSize === "default"
-                  ? (language === "es" ? "Normal" : language === "en" ? "Default" : language === "pt" ? "Padrão" : "Standard")
+                  ? (language === "es" ? "Normal" : language === "en" ? "Default" : language === "pt" ? "Padrão" : language === "de" ? "Standard" : language === "fr" ? "Normal" : "标准")
                   : fontSize === "large"
-                  ? (language === "es" ? "Grande" : language === "en" ? "Large" : "Groß")
-                  : (language === "es" ? "Extra G" : language === "en" ? "Extra L" : "Extra G")}
+                  ? (language === "es" ? "Grande" : language === "en" ? "Large" : language === "pt" ? "Grande" : language === "de" ? "Groß" : language === "fr" ? "Grand" : "大号")
+                  : (language === "es" ? "Extra G" : language === "en" ? "Extra L" : language === "pt" ? "Extra G" : language === "de" ? "Extra G" : language === "fr" ? "Très G" : "特大")}
               </span>
             </button>
 
@@ -3073,14 +3132,14 @@ export default function App() {
             <button
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
               className="flex items-center gap-2 bg-slate-900/60 hover:bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-800 text-slate-300 transition-all duration-200 shadow-md hover:border-amber-500/30 text-xs font-bold uppercase select-none cursor-pointer"
-              title={language === "es" ? "Cambiar idioma" : language === "en" ? "Change language" : language === "pt" ? "Alterar idioma" : "Sprache ändern"}
+              title={language === "es" ? "Cambiar idioma" : language === "en" ? "Change language" : language === "pt" ? "Alterar idioma" : language === "de" ? "Sprache ändern" : language === "fr" ? "Changer de langue" : "切换语言"}
               id="btn-language-selector-trigger"
             >
               <span className="text-sm">
-                {language === "es" ? "🇪🇸" : language === "en" ? "🇺🇸" : language === "pt" ? "🇵🇹" : "🇩🇪"}
+                {language === "es" ? "🇪🇸" : language === "en" ? "🇺🇸" : language === "pt" ? "🇵🇹" : language === "de" ? "🇩🇪" : language === "fr" ? "🇫🇷" : "🇨🇳"}
               </span>
               <span className="text-[10px] tracking-widest text-slate-200">
-                {language === "es" ? "ESP" : language === "en" ? "ENG" : language === "pt" ? "POR" : "DEU"}
+                {language === "es" ? "ESP" : language === "en" ? "ENG" : language === "pt" ? "POR" : language === "de" ? "DEU" : language === "fr" ? "FRA" : "中文"}
               </span>
               <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-300 ${langDropdownOpen ? "rotate-180" : ""}`} />
             </button>
@@ -3092,31 +3151,31 @@ export default function App() {
                   animate={{ opacity: 1, y: 4, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.95 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
-                  className="absolute right-0 top-full z-[100] mt-1 w-32 bg-slate-950/95 border border-slate-800 rounded-xl shadow-[0_10px_25px_-5px_rgba(0,0,0,0.6)] py-1.5 flex flex-col divide-y divide-slate-900/60 backdrop-blur-md"
+                  className="absolute right-0 top-full z-[100] mt-1 w-44 bg-slate-950/95 border border-slate-800 rounded-xl shadow-[0_10px_25px_-5px_rgba(0,0,0,0.6)] py-1.5 flex flex-col divide-y divide-slate-900/60 backdrop-blur-md"
                 >
-                  {(["es", "en", "pt", "de"] as const).map((lang) => (
+                  {(["es", "en", "pt", "de", "fr", "zh"] as const).map((lang) => (
                     <button
                       key={lang}
                       onClick={() => {
                         setLanguage(lang);
                         setLangDropdownOpen(false);
                       }}
-                      className={`w-full px-3 py-2 text-xs font-bold uppercase transition-all duration-200 flex items-center gap-2 text-left hover:bg-slate-900 ${
+                      className={`w-full px-3 py-2 text-xs font-bold uppercase transition-all duration-200 flex items-center gap-2.5 text-left hover:bg-slate-900 ${
                         language === lang
                           ? "text-amber-300 bg-amber-500/5 font-extrabold"
                           : "text-slate-400 hover:text-slate-100"
                       }`}
-                      title={lang === "es" ? "Español" : lang === "en" ? "English" : lang === "pt" ? "Português" : "Deutsch"}
+                      title={lang === "es" ? "Español" : lang === "en" ? "English" : lang === "pt" ? "Português" : lang === "de" ? "Deutsch" : lang === "fr" ? "Français" : "中文 (普通话)"}
                     >
                       <span className="text-sm shrink-0">
-                        {lang === "es" ? "🇪🇸" : lang === "en" ? "🇺🇸" : lang === "pt" ? "🇵🇹" : "🇩🇪"}
+                        {lang === "es" ? "🇪🇸" : lang === "en" ? "🇺🇸" : lang === "pt" ? "🇵🇹" : lang === "de" ? "🇩🇪" : lang === "fr" ? "🇫🇷" : "🇨🇳"}
                       </span>
                       <div className="flex flex-col">
                         <span className="text-[10px] tracking-wider leading-none">
-                          {lang === "es" ? "ESP" : lang === "en" ? "ENG" : lang === "pt" ? "POR" : "DEU"}
+                          {lang === "es" ? "ESP" : lang === "en" ? "ENG" : lang === "pt" ? "POR" : lang === "de" ? "DEU" : lang === "fr" ? "FRA" : "中文"}
                         </span>
-                        <span className="text-[8px] text-slate-500 capitalize leading-normal mt-0.5">
-                          {lang === "es" ? "Español" : lang === "en" ? "English" : lang === "pt" ? "Português" : "Deutsch"}
+                        <span className="text-[9px] text-slate-400 normal-case leading-normal mt-0.5 whitespace-nowrap">
+                          {lang === "es" ? "Español" : lang === "en" ? "English" : lang === "pt" ? "Português" : lang === "de" ? "Deutsch" : lang === "fr" ? "Français" : "中文 (普通话)"}
                         </span>
                       </div>
                     </button>
@@ -3242,7 +3301,7 @@ export default function App() {
               }`}
             >
               <TwinkleText
-                text={language === "en" ? "Metrics" : language === "de" ? "Metriken" : language === "pt" ? "Métricas" : "Métricas"}
+                text={language === "en" ? "Metrics" : language === "de" ? "Metriken" : language === "pt" ? "Métricas" : language === "fr" ? "Métriques" : language === "zh" ? "指标" : "Métricas"}
                 glowColor={activeTab === "metrics" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
@@ -3255,7 +3314,7 @@ export default function App() {
               }`}
             >
               <TwinkleText
-                text={language === "en" ? "Akashic" : language === "pt" ? "Akasha" : language === "de" ? "Akasha" : "Akashic"}
+                text={language === "en" ? "Akashic" : language === "pt" ? "Akasha" : language === "de" ? "Akasha" : language === "fr" ? "Akashique" : language === "zh" ? "阿卡西" : "Akashic"}
                 glowColor={activeTab === "akashic" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
@@ -3268,7 +3327,7 @@ export default function App() {
               }`}
             >
               <TwinkleText
-                text={language === "en" ? "Dream Interpretation" : language === "pt" ? "Int. de Sonhos" : language === "de" ? "Traumdeutung" : "Interpretación Sueños"}
+                text={language === "en" ? "Dream Interpretation" : language === "pt" ? "Int. de Sonhos" : language === "de" ? "Traumdeutung" : language === "fr" ? "Int. des Rêves" : language === "zh" ? "解梦" : "Interpretación Sueños"}
                 glowColor={activeTab === "dreams" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
@@ -3281,7 +3340,7 @@ export default function App() {
               }`}
             >
               <TwinkleText
-                text={language === "en" ? "Astral Travel" : language === "pt" ? "Viagem Astral" : language === "de" ? "Astralreise" : "Viajes Astrales"}
+                text={language === "en" ? "Astral Travel" : language === "pt" ? "Viagem Astral" : language === "de" ? "Astralreise" : language === "fr" ? "Voyage Astral" : language === "zh" ? "星光体旅行" : "Viajes Astrales"}
                 glowColor={activeTab === "astral" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
@@ -3351,6 +3410,12 @@ export default function App() {
                 ? "The cosmic channel is temporarily silent due to high demand, but the Zen Temple continues to guide you with pre-calculated offline wisdom and full meditations."
                 : language === "pt"
                 ? "O canal do cosmos está temporariamente silencioso devido à alta demanda, mas o Templo Zen continua a guiar você com sabedoria offline pré-calculada e meditações completas."
+                : language === "de"
+                ? "Der kosmische Kanal ist wegen hoher Nachfrage vorübergehend still, doch der Zen-Tempel begleitet dich weiterhin mit vorausberechneter Offline-Weisheit und vollständigen Meditationen."
+                : language === "fr"
+                ? "Le canal cosmique est temporairement silencieux en raison d'une forte demande, mais le Temple Zen continue de vous guider avec une sagesse hors ligne précalculée et des méditations complètes."
+                : language === "zh"
+                ? "因访问需求旺盛，宇宙频道暂时静默，但禅意圣殿仍以预先计算的离线智慧与完整冥想继续指引你。"
                 : "El canal del cosmos está en silencio temporal debido a alta demanda, pero el Templo Zen sigue guiándote con sabiduría offline precalculada y lecturas completas."}
             </span>
           </motion.div>
@@ -3673,10 +3738,10 @@ export default function App() {
                           {breathingTimer}
                         </span>
                         <span className="text-[9px] font-black tracking-widest text-slate-200 uppercase mt-1.5 select-none animate-pulse">
-                          {breathingState === "inhale" && "Inhala"}
-                          {breathingState === "hold1" && "Retén"}
-                          {breathingState === "exhale" && "Exhala"}
-                          {breathingState === "hold2" && "Vacío"}
+                          {breathingState === "inhale" && (language === "en" ? "Inhale" : language === "pt" ? "Inspire" : language === "de" ? "Einatmen" : language === "fr" ? "Inspirez" : language === "zh" ? "吸气" : "Inhala")}
+                          {breathingState === "hold1" && (language === "en" ? "Hold" : language === "pt" ? "Prenda" : language === "de" ? "Halten" : language === "fr" ? "Retenez" : language === "zh" ? "屏息" : "Retén")}
+                          {breathingState === "exhale" && (language === "en" ? "Exhale" : language === "pt" ? "Expire" : language === "de" ? "Ausatmen" : language === "fr" ? "Expirez" : language === "zh" ? "呼气" : "Exhala")}
+                          {breathingState === "hold2" && (language === "en" ? "Empty" : language === "pt" ? "Vazio" : language === "de" ? "Leere" : language === "fr" ? "Vide" : language === "zh" ? "空灵" : "Vacío")}
                         </span>
                       </>
                     ) : (
@@ -3701,14 +3766,14 @@ export default function App() {
                   {/* Audio Accompaniment (Música de fondo y Guía de Voz) */}
                   <div className="flex flex-col gap-2.5 bg-slate-950/40 p-3 rounded-2xl border border-slate-900/60">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                      {language === "en" ? "SESSION SOUNDS" : language === "pt" ? "SONS DA SESSÃO" : "ACOMPAÑAMIENTO DE AUDIO"}
+                      {language === "en" ? "SESSION SOUNDS" : language === "pt" ? "SONS DA SESSÃO" : language === "de" ? "SITZUNGSKLÄNGE" : language === "fr" ? "SONS DE LA SÉANCE" : language === "zh" ? "冥想音效" : "ACOMPAÑAMIENTO DE AUDIO"}
                     </span>
                     
                     {/* Background Music Option */}
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-300 font-medium flex items-center gap-1.5 select-none">
                         <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                        {language === "en" ? "Background Music" : language === "pt" ? "Música de Fundo" : "Música de Fondo"}
+                        {language === "en" ? "Background Music" : language === "pt" ? "Música de Fundo" : language === "de" ? "Hintergrundmusik" : language === "fr" ? "Musique de Fond" : language === "zh" ? "背景音乐" : "Música de Fondo"}
                       </span>
                       <button
                         onClick={() => setBreathingMusicBackground(!breathingMusicBackground)}
@@ -3729,7 +3794,7 @@ export default function App() {
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-slate-300 font-medium flex items-center gap-1.5 select-none">
                           <span className="text-sm">🧘</span>
-                          {language === "en" ? "Voice Guide" : language === "pt" ? "Guia de Voz" : "Guía de Voz"}
+                          {language === "en" ? "Voice Guide" : language === "pt" ? "Guia de Voz" : language === "de" ? "Sprachführung" : language === "fr" ? "Guide Vocal" : language === "zh" ? "语音引导" : "Guía de Voz"}
                         </span>
                         <button
                           onClick={() => setBreathingVoiceGuide(!breathingVoiceGuide)}
@@ -3760,7 +3825,7 @@ export default function App() {
                       }).length > 0 && (
                         <div className="mt-1.5 pt-2 border-t border-slate-900/40 flex flex-col gap-1.5">
                           <label className="text-[10px] text-slate-400 font-semibold select-none">
-                            {language === "en" ? "Select Voice Tone" : language === "pt" ? "Tom da Voz" : "Seleccionar Voz / Tono"}
+                            {language === "en" ? "Select Voice Tone" : language === "pt" ? "Tom da Voz" : language === "de" ? "Stimmton wählen" : language === "fr" ? "Choisir le Ton de Voix" : language === "zh" ? "选择语音音色" : "Seleccionar Voz / Tono"}
                           </label>
                           <div className="flex gap-2 items-center">
                             <select
@@ -3778,7 +3843,13 @@ export default function App() {
                                       ? "This is your meditation voice." 
                                       : language === "pt" 
                                         ? "Esta é a voz do seu guia." 
-                                        : "Esta es tu voz de meditación.";
+                                        : language === "de"
+                                          ? "Dies ist deine Meditationsstimme."
+                                          : language === "fr"
+                                            ? "Voici votre voix de méditation."
+                                            : language === "zh"
+                                              ? "这是您的冥想引导语音。"
+                                              : "Esta es tu voz de meditación.";
                                     const utt = new SpeechSynthesisUtterance(previewText);
                                     const v = systemVoices.find(v => v.voiceURI === newUri);
                                     if (v) {
@@ -3838,8 +3909,8 @@ export default function App() {
                                   );
                                   
                                   const genderTag = isMale 
-                                    ? (language === "en" ? " ♂ Male" : language === "pt" ? " ♂ Masculino" : " ♂ Masculina")
-                                    : (language === "en" ? " ♀ Female" : language === "pt" ? " ♀ Feminina" : " ♀ Femenina");
+                                    ? (language === "en" ? " ♂ Male" : language === "pt" ? " ♂ Masculino" : language === "de" ? " ♂ Männlich" : language === "fr" ? " ♂ Masculin" : language === "zh" ? " ♂ 男声" : " ♂ Masculina")
+                                    : (language === "en" ? " ♀ Female" : language === "pt" ? " ♀ Feminina" : language === "de" ? " ♀ Weiblich" : language === "fr" ? " ♀ Féminin" : language === "zh" ? " ♀ 女声" : " ♀ Femenina");
 
                                   return (
                                     <option key={voice.voiceURI} value={voice.voiceURI}>
@@ -3858,7 +3929,13 @@ export default function App() {
                                       ? "Breathing in, breathing out." 
                                       : language === "pt" 
                                         ? "Inspirando, expirando." 
-                                        : "Inhalando, exhalando.";
+                                        : language === "de"
+                                          ? "Einatmen, ausatmen."
+                                          : language === "fr"
+                                            ? "Inspirez, expirez."
+                                            : language === "zh"
+                                              ? "吸气，呼气。"
+                                              : "Inhalando, exhalando.";
                                     const utt = new SpeechSynthesisUtterance(previewText);
                                     const v = systemVoices.find(v => v.voiceURI === selectedVoiceURI);
                                     if (v) {
@@ -3871,7 +3948,7 @@ export default function App() {
                                 } catch (err) {}
                               }}
                               className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 active:scale-95 transition-all flex items-center justify-center shrink-0"
-                              title={language === "en" ? "Test Voice" : language === "pt" ? "Testar Voz" : "Probar Voz"}
+                              title={language === "en" ? "Test Voice" : language === "pt" ? "Testar Voz" : language === "de" ? "Stimme testen" : language === "fr" ? "Tester la Voix" : language === "zh" ? "测试语音" : "Probar Voz"}
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
@@ -3886,10 +3963,10 @@ export default function App() {
                       <div className="flex flex-col gap-3">
                         <div className="flex justify-between items-center gap-2">
                           <span className="text-xs font-bold text-slate-400">
-                            {language === "en" ? "SESSION DURATION:" : language === "pt" ? "DURAÇÃO DA SESSÃO:" : language === "de" ? "SITZUNGSDAUER:" : "DURACIÓN DE SESIÓN:"}
+                            {language === "en" ? "SESSION DURATION:" : language === "pt" ? "DURAÇÃO DA SESSÃO:" : language === "de" ? "SITZUNGSDAUER:" : language === "fr" ? "DURÉE DE LA SÉANCE :" : language === "zh" ? "冥想时长：" : "DURACIÓN DE SESIÓN:"}
                           </span>
                           <span className="text-xs font-extrabold text-emerald-400 font-mono">
-                            {breathingSessionLength} {language === "en" ? "min" : language === "de" ? "Min." : "min"}
+                            {breathingSessionLength} {language === "en" ? "min" : language === "de" ? "Min." : language === "fr" ? "min" : language === "zh" ? "分钟" : "min"}
                           </span>
                         </div>
 
@@ -3897,7 +3974,7 @@ export default function App() {
                         <div className="flex flex-col gap-2.5 bg-slate-950/20 p-3 rounded-2xl border border-slate-900">
                           <div className="flex justify-between items-center gap-2">
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                              {language === "en" ? "Presets:" : language === "pt" ? "Atalhos:" : language === "de" ? "Vorlagen:" : "Ajustes rápidos:"}
+                              {language === "en" ? "Presets:" : language === "pt" ? "Atalhos:" : language === "de" ? "Vorlagen:" : language === "fr" ? "Préréglages :" : language === "zh" ? "快捷时长：" : "Ajustes rápidos:"}
                             </span>
                             <div className="flex gap-1">
                               {[1, 2, 5, 10, 15, 20].map((mins) => (
@@ -3918,7 +3995,7 @@ export default function App() {
 
                           <div className="flex flex-col gap-1.5">
                             <div className="flex justify-between text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                              <span>{language === "en" ? "Slider:" : language === "pt" ? "Ajuste Fino:" : language === "de" ? "Regler:" : "Ajuste Fino:"}</span>
+                              <span>{language === "en" ? "Slider:" : language === "pt" ? "Ajuste Fino:" : language === "de" ? "Regler:" : language === "fr" ? "Curseur :" : language === "zh" ? "微调：" : "Ajuste Fino:"}</span>
                               <span className="text-slate-400 font-mono">{breathingSessionLength}m</span>
                             </div>
                             <input
@@ -3944,14 +4021,14 @@ export default function App() {
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>
-                          {language === "en" ? "Start Breathing" : language === "pt" ? "Iniciar Respiração" : language === "de" ? "Atmung starten" : "Comenzar Respiración"}
+                          {language === "en" ? "Start Breathing" : language === "pt" ? "Iniciar Respiração" : language === "de" ? "Atmung starten" : language === "fr" ? "Commencer la Respiration" : language === "zh" ? "开始呼吸练习" : "Comenzar Respiración"}
                         </span>
                       </button>
                     </>
                   ) : (
                     <div className="flex flex-col gap-2">
                       <div className="text-[10px] text-center font-semibold text-slate-400 tracking-wider uppercase">
-                        {language === "en" ? "SESSION PROGRESS:" : language === "pt" ? "PROGRESSO DA SESSÃO:" : language === "de" ? "SITZUNGSFORTSCHRITT:" : "PROGRESO DE LA SESIÓN:"} {Math.floor(breathingTotalSeconds / 60)}:
+                        {language === "en" ? "SESSION PROGRESS:" : language === "pt" ? "PROGRESSO DA SESSÃO:" : language === "de" ? "SITZUNGSFORTSCHRITT:" : language === "fr" ? "PROGRESSION DE LA SÉANCE :" : language === "zh" ? "练习进度：" : "PROGRESO DE LA SESIÓN:"} {Math.floor(breathingTotalSeconds / 60)}:
                         {(breathingTotalSeconds % 60).toString().padStart(2, "0")} / {breathingSessionLength}:00
                       </div>
                       <button
@@ -3960,7 +4037,7 @@ export default function App() {
                       >
                         <Square className="w-3.5 h-3.5 fill-current" />
                         <span>
-                          {language === "en" ? "Stop Session" : language === "pt" ? "Parar Sessão" : language === "de" ? "Sitzung beenden" : "Detener Sesión"}
+                          {language === "en" ? "Stop Session" : language === "pt" ? "Parar Sessão" : language === "de" ? "Sitzung beenden" : language === "fr" ? "Arrêter la Séance" : language === "zh" ? "停止练习" : "Detener Sesión"}
                         </span>
                       </button>
                     </div>
@@ -4017,8 +4094,8 @@ export default function App() {
                       <span className="text-[10px] bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 font-bold px-3 py-1 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1.5 shadow-sm shadow-cyan-950/20">
                         <span className="inline-block w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping"></span>
                         {isMixerExpanded 
-                          ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : "TOCA PARA CERRAR ▴")
-                          : (language === "en" ? "TAP TO EXPAND & MIX SOUNDS ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E MISTURAR SONS ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & SOUNDS MISCHEN ▾" : "TOCA PARA DESPLEGAR Y MEZCLAR SONIDOS ▾")
+                          ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : language === "fr" ? "APPUYER POUR FERMER ▴" : language === "zh" ? "点击收起 ▴" : "TOCA PARA CERRAR ▴")
+                          : (language === "en" ? "TAP TO EXPAND & MIX SOUNDS ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E MISTURAR SONS ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & SOUNDS MISCHEN ▾" : language === "fr" ? "APPUYER POUR OUVRIR & MIXER LES SONS ▾" : language === "zh" ? "点击展开并混合音效 ▾" : "TOCA PARA DESPLEGAR Y MEZCLAR SONIDOS ▾")
                         }
                       </span>
                     </div>
@@ -4026,7 +4103,7 @@ export default function App() {
                   <div className="flex items-center gap-2.5 ml-3">
                     {(soundRain || soundWaves || soundBowl || soundBirds || soundBonfire || soundCosmicWind || soundBells || soundMusic) && !isMixerExpanded && (
                       <span className="text-[10px] bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                        {language === "en" ? "Active" : language === "pt" ? "Ativo" : language === "de" ? "Aktiv" : "Activo"}
+                        {language === "en" ? "Active" : language === "pt" ? "Ativo" : language === "de" ? "Aktiv" : language === "fr" ? "Actif" : language === "zh" ? "开启中" : "Activo"}
                       </span>
                     )}
                     <div className="text-cyan-500 group-hover:text-cyan-300 transition-colors p-1.5 rounded-lg bg-cyan-950/20 border border-cyan-900/40 shadow-sm">
@@ -4055,7 +4132,7 @@ export default function App() {
                               : "text-slate-400 hover:text-slate-200 border border-transparent"
                           }`}
                         >
-                          {language === "en" ? "Volume Mixer" : language === "pt" ? "Misturador" : "Mezclador de Sonidos"}
+                          {language === "en" ? "Volume Mixer" : language === "pt" ? "Misturador" : language === "de" ? "Klangmixer" : language === "fr" ? "Mixeur Audio" : language === "zh" ? "混音器" : "Mezclador de Sonidos"}
                         </button>
                         <button
                           type="button"
@@ -4066,7 +4143,7 @@ export default function App() {
                               : "text-slate-400 hover:text-slate-200 border border-transparent"
                           }`}
                         >
-                          ✨ {language === "en" ? "Soundscapes" : language === "pt" ? "Ambientes" : "Paisajes Sonoros"}
+                          ✨ {language === "en" ? "Soundscapes" : language === "pt" ? "Ambientes" : language === "de" ? "Klangwelten" : language === "fr" ? "Paysages Sonores" : language === "zh" ? "自然声景" : "Paisajes Sonoros"}
                         </button>
                       </div>
 
@@ -4075,40 +4152,40 @@ export default function App() {
                           {[
                             {
                               id: "rainforest",
-                              name: language === "en" ? "Rainforest" : "Selva Lluviosa",
-                              desc: language === "en" ? "Gentle persistent rain, wild bird songs, and soft whispering wind." : "Lluvia persistent con cantos de aves silvestres y viento suave.",
+                              name: language === "en" ? "Rainforest" : language === "pt" ? "Floresta Chuvosa" : language === "de" ? "Regenwald" : language === "fr" ? "Forêt Tropicale" : language === "zh" ? "雨林" : "Selva Lluviosa",
+                              desc: language === "en" ? "Gentle persistent rain, wild bird songs, and soft whispering wind." : language === "pt" ? "Chuva suave persistente, canto de pássaros e vento leve." : language === "de" ? "Sanfter Regen, Vogelgesang und leiser Wind." : language === "fr" ? "Pluie douce continue, chants d'oiseaux sauvages et vent léger." : language === "zh" ? "绵绵细雨、林间鸟鸣与轻柔微风。" : "Lluvia persistente con cantos de aves silvestres y viento suave.",
                               icon: "🍃",
                               color: "from-emerald-950/60 to-teal-950/60",
                               active: soundRain && soundBirds && soundCosmicWind && !soundWaves && !soundBowl && !soundBonfire && !soundBells
                             },
                             {
                               id: "midnight_zen",
-                              name: language === "en" ? "Midnight Zen" : "Zen de Medianoche",
-                              desc: language === "en" ? "Tibetan singing bowls and bells submerged in deep Solfeggio resonance." : "Gong tibetano y campanas astrales sumergidos en resonancia profunda Solfeggio.",
+                              name: language === "en" ? "Midnight Zen" : language === "pt" ? "Zen da Meia-Noite" : language === "de" ? "Mitternachts-Zen" : language === "fr" ? "Zen de Minuit" : language === "zh" ? "午夜禅境" : "Zen de Medianoche",
+                              desc: language === "en" ? "Tibetan singing bowls and bells submerged in deep Solfeggio resonance." : language === "pt" ? "Tigelas tibetanas e sinos em profunda ressonância Solfeggio." : language === "de" ? "Tibetische Klangschalen und Glocken in tiefer Solfeggio-Resonanz." : language === "fr" ? "Bols tibétains et cloches plongés dans une résonance Solfeggio profonde." : language === "zh" ? "西藏颂钵与星辰风铃融入深沉的视唱频率共鸣。" : "Gong tibetano y campanas astrales sumergidos en resonancia profunda Solfeggio.",
                               icon: "🧘",
                               color: "from-indigo-950/60 to-purple-950/60",
                               active: soundBowl && soundBells && soundCosmicWind && soundMusic && musicPreset === "solfeggio" && !soundRain && !soundWaves && !soundBirds && !soundBonfire
                             },
                             {
                               id: "campfires",
-                              name: language === "en" ? "Campfire Tales" : "Fogata Nocturna",
-                              desc: language === "en" ? "Crackling wood fire surrounded by gentle evening drizzle and birds." : "Fuego crujiente de fogata rodeado de llovizna suave de bosque y aves nocturnas.",
+                              name: language === "en" ? "Campfire Tales" : language === "pt" ? "Fogueira Noturna" : language === "de" ? "Lagerfeuer" : language === "fr" ? "Feu de Camp" : language === "zh" ? "夜间篝火" : "Fogata Nocturna",
+                              desc: language === "en" ? "Crackling wood fire surrounded by gentle evening drizzle and birds." : language === "pt" ? "Fogo crepitante cercado por garoa suave e aves noturnas." : language === "de" ? "Knisterndes Holzfeuer, umgeben von sanftem Nieselregen und Nachtvögeln." : language === "fr" ? "Feu de bois crépitant entouré d'une bruine douce et d'oiseaux nocturnes." : language === "zh" ? "温暖劈啪作响的篝火，伴随细雨与林间夜鸟。" : "Fuego crujiente de fogata rodeado de llovizna suave de bosque y aves nocturnas.",
                               icon: "🔥",
                               color: "from-amber-950/60 to-red-950/60",
                               active: soundBonfire && soundBirds && soundRain && !soundWaves && !soundBowl && !soundCosmicWind && !soundBells && !soundMusic
                             },
                             {
                               id: "cosmic",
-                              name: language === "en" ? "Cosmic Voyage" : "Viaje Cósmico",
-                              desc: language === "en" ? "Deep stellar cosmic wind, celestial bells, and deep space ambient music." : "Viento estelar profundo, campanas celestiales y música ambiental de espacio sideral.",
+                              name: language === "en" ? "Cosmic Voyage" : language === "pt" ? "Viagem Cósmica" : language === "de" ? "Kosmische Reise" : language === "fr" ? "Voyage Cosmique" : language === "zh" ? "宇宙之旅" : "Viaje Cósmico",
+                              desc: language === "en" ? "Deep stellar cosmic wind, celestial bells, and deep space ambient music." : language === "pt" ? "Vento estelar profundo, sinos celestiais e música cósmica." : language === "de" ? "Tiefer Sternenwind, himmlische Glocken und kosmische Musik." : language === "fr" ? "Vent stellaire profond, cloches célestes et musique ambiante spatiale." : language === "zh" ? "深邃星风、天界风铃与深空冥想环境音。" : "Viento estelar profundo, campanas celestiales y música ambiental de espacio sideral.",
                               icon: "🌌",
                               color: "from-purple-950/60 to-slate-950/60",
                               active: soundCosmicWind && soundBells && soundBowl && soundMusic && musicPreset === "cosmic" && !soundRain && !soundWaves && !soundBirds && !soundBonfire
                             },
                             {
                               id: "ocean",
-                              name: language === "en" ? "Sacred Ocean" : "Océano Sagrado",
-                              desc: language === "en" ? "Rhythmic ocean waves synchronized with astral bells and ancient singing bowls." : "Olas de océano rítmicas sintonizadas con campanas astrales y gongs ancestrales.",
+                              name: language === "en" ? "Sacred Ocean" : language === "pt" ? "Oceano Sagrado" : language === "de" ? "Heiliger Ozean" : language === "fr" ? "Océan Sacré" : language === "zh" ? "神圣海洋" : "Océano Sagrado",
+                              desc: language === "en" ? "Rhythmic ocean waves synchronized with astral bells and ancient singing bowls." : language === "pt" ? "Ondas oceânicas rítmicas com sinos astrais e tigelas ancestrais." : language === "de" ? "Rhythmische Meereswellen im Einklang mit Klangschalen." : language === "fr" ? "Vagues océaniques rythmiques avec cloches astrales et bols anciens." : language === "zh" ? "有节奏的海浪声与古老颂钵、星界风铃和谐共振。" : "Olas de océano rítmicas sintonizadas con campanas astrales y gongs ancestrales.",
                               icon: "🌊",
                               color: "from-cyan-950/60 to-blue-950/60",
                               active: soundWaves && soundBells && soundBowl && !soundRain && !soundBirds && !soundBonfire && !soundCosmicWind && !soundMusic
@@ -4134,11 +4211,11 @@ export default function App() {
                                     {scape.active ? (
                                       <span className="text-[9px] bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1">
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-                                        {language === "en" ? "Active" : "Activo"}
+                                        {language === "en" ? "Active" : language === "pt" ? "Ativo" : language === "de" ? "Aktiv" : language === "fr" ? "Actif" : language === "zh" ? "开启" : "Activo"}
                                       </span>
                                     ) : (
                                       <span className="text-[9px] text-slate-500 border border-slate-800 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                                        {language === "en" ? "Preset" : "Ajuste"}
+                                        {language === "en" ? "Preset" : language === "pt" ? "Predefinição" : language === "de" ? "Vorlage" : language === "fr" ? "Préréglage" : language === "zh" ? "预设" : "Ajuste"}
                                       </span>
                                     )}
                                   </div>
@@ -4438,8 +4515,8 @@ export default function App() {
                       <span className="text-[10px] bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-bold px-3 py-1 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1.5 shadow-sm shadow-emerald-950/20">
                         <span className="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span>
                         {isVoiceExpanded 
-                          ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : "TOCA PARA CERRAR ▴")
-                          : (language === "en" ? "TAP TO EXPAND & LISTEN ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E OUVIR ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & ANHÖREN ▾" : "TOCA PARA DESPLEGAR Y ESCUCHAR ▾")
+                          ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : language === "fr" ? "APPUYER POUR FERMER ▴" : language === "zh" ? "点击收起 ▴" : "TOCA PARA CERRAR ▴")
+                          : (language === "en" ? "TAP TO EXPAND & LISTEN ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E OUVIR ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & ANHÖREN ▾" : language === "fr" ? "APPUYER POUR OUVRIR & ÉCOUTER ▾" : language === "zh" ? "点击展开并收听 ▾" : "TOCA PARA DESPLEGAR Y ESCUCHAR ▾")
                         }
                       </span>
                     </div>
@@ -4447,7 +4524,7 @@ export default function App() {
                   <div className="flex items-center gap-2.5 ml-3">
                     {voicePlaying && !isVoiceExpanded && (
                       <span className="text-[10px] bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                        {language === "en" ? "Playing" : language === "pt" ? "Reproduzindo" : language === "de" ? "Spielt" : "Reproduciendo"}
+                        {language === "en" ? "Playing" : language === "pt" ? "Reproduzindo" : language === "de" ? "Spielt" : language === "fr" ? "En cours" : language === "zh" ? "播放中" : "Reproduciendo"}
                       </span>
                     )}
                     <div className="text-emerald-500 group-hover:text-emerald-300 transition-colors p-1.5 rounded-lg bg-emerald-950/20 border border-emerald-900/40 shadow-sm">
@@ -4558,8 +4635,8 @@ export default function App() {
                     <span className="text-[10px] bg-purple-500/10 border border-purple-500/25 text-purple-400 font-bold px-3 py-1 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1.5 shadow-sm shadow-purple-950/20">
                       <span className="inline-block w-1.5 h-1.5 bg-purple-400 rounded-full animate-ping"></span>
                       {isPacksExpanded 
-                        ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : "TOCA PARA CERRAR ▴")
-                        : (language === "en" ? "TAP TO EXPAND & LISTEN ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E OUVIR ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & ANHÖREN ▾" : "TOCA PARA DESPLEGAR Y ESCUCHAR ▾")
+                        ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : language === "fr" ? "APPUYER POUR FERMER ▴" : language === "zh" ? "点击收起 ▴" : "TOCA PARA CERRAR ▴")
+                        : (language === "en" ? "TAP TO EXPAND & LISTEN ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E OUVIR ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & ANHÖREN ▾" : language === "fr" ? "APPUYER POUR OUVRIR & ÉCOUTER ▾" : language === "zh" ? "点击展开并收听 ▾" : "TOCA PARA DESPLEGAR Y ESCUCHAR ▾")
                       }
                     </span>
                   </div>
@@ -4567,7 +4644,7 @@ export default function App() {
                 <div className="flex items-center gap-2.5 ml-3">
                   {isAnyPackPlaying && !isPacksExpanded && (
                     <span className="text-[10px] bg-purple-500/10 border border-purple-500/25 text-purple-400 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
-                      {language === "en" ? "Playing" : language === "pt" ? "Reproduzindo" : language === "de" ? "Spielt" : "Reproduciendo"}
+                      {language === "en" ? "Playing" : language === "pt" ? "Reproduzindo" : language === "de" ? "Spielt" : language === "fr" ? "En cours" : language === "zh" ? "播放中" : "Reproduciendo"}
                     </span>
                   )}
                   <div className="text-purple-500 group-hover:text-purple-300 transition-colors p-1.5 rounded-lg bg-purple-950/20 border border-purple-900/40 shadow-sm">
@@ -4762,7 +4839,7 @@ export default function App() {
                               variant="post-reading"
                               unlocked={gratitudeUnlocked}
                               onUnlock={handleUnlockGratitude}
-                              contextLabel={language === "en" ? "Meditation Sanctuary" : language === "pt" ? "Santuário Zen" : "Momento de Gratitud"}
+                              contextLabel={language === "en" ? "Meditation Sanctuary" : language === "pt" ? "Santuário Zen" : language === "de" ? "Meditations-Heiligtum" : language === "fr" ? "Sanctuaire de Méditation" : language === "zh" ? "冥想圣殿" : "Momento de Gratitud"}
                             />
                           </div>
                         );
@@ -4792,8 +4869,8 @@ export default function App() {
                     <span className="text-[10px] bg-rose-500/10 border border-rose-500/25 text-rose-400 font-bold px-3 py-1 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1.5 shadow-sm shadow-rose-950/20">
                       <span className="inline-block w-1.5 h-1.5 bg-rose-400 rounded-full animate-ping"></span>
                       {isLibraryExpanded 
-                        ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : "TOCA PARA CERRAR ▴")
-                        : (language === "en" ? "TAP TO EXPAND & READ ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E LER ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & LESEN ▾" : "TOCA PARA DESPLEGAR Y LEER ▾")
+                        ? (language === "en" ? "TAP TO CLOSE ▴" : language === "pt" ? "TOQUE PARA FECHAR ▴" : language === "de" ? "TIPPEN ZUM SCHLIESSEN ▴" : language === "fr" ? "APPUYER POUR FERMER ▴" : language === "zh" ? "点击收起 ▴" : "TOCA PARA CERRAR ▴")
+                        : (language === "en" ? "TAP TO EXPAND & READ ▾" : language === "pt" ? "TOQUE PARA EXPANDIR E LER ▾" : language === "de" ? "TIPPEN ZUM ÖFFNEN & LESEN ▾" : language === "fr" ? "APPUYER POUR OUVRIR & LIRE ▾" : language === "zh" ? "点击展开并阅读 ▾" : "TOCA PARA DESPLEGAR Y LEER ▾")
                       }
                     </span>
                   </div>
@@ -4853,11 +4930,11 @@ export default function App() {
                 <div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
                     <Feather className="w-5 h-5 text-amber-400" />
-                    {language === "en" ? "Zen Guestbook" : language === "pt" ? "Livro de Visitas Zen" : "Libro de Visitas Zen"}
+                    {language === "en" ? "Zen Guestbook" : language === "pt" ? "Livro de Visitas Zen" : language === "de" ? "Zen-Gästebuch" : language === "fr" ? "Livre d'Or Zen" : language === "zh" ? "禅意留言簿" : "Libro de Visitas Zen"}
                     <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full ml-1 animate-pulse hover:animate-none select-none">
                       {isGuestbookExpanded 
-                        ? (language === "en" ? "Click to collapse 🔼" : language === "pt" ? "Clique para recolher 🔼" : "Clic para contraer 🔼")
-                        : (language === "en" ? "Click to expand 🔽" : language === "pt" ? "Clique para expandir 🔽" : "Clic para desplegar 🔽")}
+                        ? (language === "en" ? "Click to collapse 🔼" : language === "pt" ? "Clique para recolher 🔼" : language === "de" ? "Zuklappen 🔼" : language === "fr" ? "Réduire 🔼" : language === "zh" ? "点击收起 🔼" : "Clic para contraer 🔼")
+                        : (language === "en" ? "Click to expand 🔽" : language === "pt" ? "Clique para expandir 🔽" : language === "de" ? "Aufklappen 🔽" : language === "fr" ? "Déplier 🔽" : language === "zh" ? "点击展开 🔽" : "Clic para desplegar 🔽")}
                     </span>
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -4865,6 +4942,12 @@ export default function App() {
                       ? "Share your peace, messages, and experiences with other souls." 
                       : language === "pt"
                       ? "Compartilhe sua paz, mensagens e experiências com outras almas."
+                      : language === "de"
+                      ? "Teile deinen Frieden, deine Botschaften und Erfahrungen mit anderen Seelen."
+                      : language === "fr"
+                      ? "Partagez votre paix, vos messages et vos expériences avec d'autres âmes."
+                      : language === "zh"
+                      ? "与其他灵魂分享您的平静、祝福与灵性体验。"
                       : "Comparte tu paz, mensajes y experiencias con otras almas."}
                   </p>
                 </div>
@@ -4879,7 +4962,7 @@ export default function App() {
                   className="px-3 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800 text-[10px] text-slate-400 hover:text-slate-200 transition-all font-semibold flex items-center gap-1.5 self-start sm:self-center cursor-pointer active:scale-95"
                 >
                   <Settings className="w-3.5 h-3.5" />
-                  {language === "en" ? "Settings & AdSense" : language === "pt" ? "Ajustes e Monetização" : "Ajustes y Monetización (AdSense)"}
+                  {language === "en" ? "Settings & AdSense" : language === "pt" ? "Ajustes e Monetização" : language === "de" ? "Einstellungen & AdSense" : language === "fr" ? "Paramètres & AdSense" : language === "zh" ? "设置与变现" : "Ajustes y Monetización (AdSense)"}
                 </button>
               </div>
 
@@ -4894,7 +4977,7 @@ export default function App() {
                   >
                     <h4 className="text-xs font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5">
                       <Settings className="w-3.5 h-3.5" />
-                      {language === "en" ? "Owner Settings & Monetization" : language === "pt" ? "Configurações e Monetização" : "Configuraciones del Creador y Monetización"}
+                      {language === "en" ? "Owner Settings & Monetization" : language === "pt" ? "Configurações e Monetização" : language === "de" ? "Einstellungen & Monetarisierung" : language === "fr" ? "Paramètres & Monétisation" : language === "zh" ? "管理员设置与变现" : "Configuraciones del Creador y Monetización"}
                     </h4>
 
                     {/* Section 1: Google AdSense */}
@@ -4907,6 +4990,12 @@ export default function App() {
                           ? "Monetize this site with ads automatically! Paste your AdSense Publisher ID (ID de editor) below. Google 'Auto Ads' will automatically choose the best places to display ads on the pages without any coding needed."
                           : language === "pt"
                           ? "Monetize este site com anúncios automaticamente! Cole o seu ID de Editor do AdSense abaixo. O Google 'Auto Ads' escolherá automaticamente os melhores locais para exibir anúncios nas páginas sem precisar programar."
+                          : language === "de"
+                          ? "Monetarisiere diese Seite automatisch! Füge deine AdSense-Publisher-ID unten ein."
+                          : language === "fr"
+                          ? "Monétisez ce site automatiquement ! Collez votre ID éditeur AdSense ci-dessous."
+                          : language === "zh"
+                          ? "自动通过广告变现！在下方粘贴您的 AdSense 发布商 ID，Google 自动广告将智能展示。"
                           : "¡Monetiza tu sitio web con publicidad de forma automática! Pega tu ID de Editor (Publisher ID) de AdSense abajo. El sistema de 'Anuncios Automáticos' (Auto Ads) de Google analizará el sitio y colocará los anuncios en los mejores lugares sin que tengas que programar nada."}
                       </p>
                       
@@ -4925,19 +5014,25 @@ export default function App() {
                           }}
                           className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold text-xs transition-all cursor-pointer shadow-md active:scale-95"
                         >
-                          {language === "en" ? "Save ID" : "Guardar ID"}
+                          {language === "en" ? "Save ID" : language === "pt" ? "Salvar ID" : language === "de" ? "ID speichern" : language === "fr" ? "Enregistrer l'ID" : language === "zh" ? "保存 ID" : "Guardar ID"}
                         </button>
                       </div>
 
                       <div className="text-[10px] text-slate-500 flex flex-col gap-1 bg-slate-950/40 p-2.5 rounded-xl border border-slate-900/60 leading-relaxed mt-1">
                         <span className="font-bold text-slate-400 flex items-center gap-1">
-                          📋 {language === "en" ? "How to find it:" : language === "pt" ? "Como encontrar:" : "Cómo encontrarlo:"}
+                          📋 {language === "en" ? "How to find it:" : language === "pt" ? "Como encontrar:" : language === "de" ? "So findest du sie:" : language === "fr" ? "Comment le trouver :" : language === "zh" ? "如何查找：" : "Cómo encontrarlo:"}
                         </span>
                         <p>
                           {language === "en"
                             ? "1. Log in to your Google AdSense account."
                             : language === "pt"
                             ? "1. Faça login na sua conta do Google AdSense."
+                            : language === "de"
+                            ? "1. Melde dich in deinem Google AdSense-Konto an."
+                            : language === "fr"
+                            ? "1. Connectez-vous à votre compte Google AdSense."
+                            : language === "zh"
+                            ? "1. 登录您的 Google AdSense 账户。"
                             : "1. Inicia sesión en tu cuenta de Google AdSense."}
                         </p>
                         <p>
@@ -4945,6 +5040,12 @@ export default function App() {
                             ? "2. Go to 'Account' > 'Settings' > 'Account information'."
                             : language === "pt"
                             ? "2. Vá para 'Conta' > 'Configurações' > 'Informações da conta'."
+                            : language === "de"
+                            ? "2. Gehe zu 'Konto' > 'Einstellungen' > 'Kontoinformationen'."
+                            : language === "fr"
+                            ? "2. Allez dans « Compte » > « Paramètres » > « Informations sur le compte »."
+                            : language === "zh"
+                            ? "2. 前往“账户”>“设置”>“账户信息”。"
                             : "2. Ve a 'Cuenta' > 'Configuración' > 'Información de la cuenta'."}
                         </p>
                         <p>
@@ -4952,11 +5053,17 @@ export default function App() {
                             ? "3. Copy the 'Publisher ID' (starts with 'ca-pub-') and paste it here."
                             : language === "pt"
                             ? "3. Copie o 'ID de editor' (começa com 'ca-pub-') e cole-o aqui."
+                            : language === "de"
+                            ? "3. Kopiere die 'Publisher-ID' (beginnt mit 'ca-pub-') und füge sie hier ein."
+                            : language === "fr"
+                            ? "3. Copiez l'ID éditeur (commençant par « ca-pub- ») et collez-le ici."
+                            : language === "zh"
+                            ? "3. 复制发布商 ID（以 ca-pub- 开头）并粘贴到此处。"
                             : "3. Copia el 'ID de editor' (empieza con 'ca-pub-') y pégalo aquí."}
                         </p>
                         {adsensePublisherId && (
                           <p className="text-emerald-500 font-semibold mt-1 flex items-center gap-1">
-                            <span>✅</span> {language === "en" ? "AdSense Script is dynamically active!" : language === "pt" ? "Script do AdSense ativado dinamicamente!" : "¡El script de AdSense se ha activado dinámicamente!"}
+                            <span>✅</span> {language === "en" ? "AdSense Script is dynamically active!" : language === "pt" ? "Script do AdSense ativado dinamicamente!" : language === "de" ? "AdSense-Skript ist aktiv!" : language === "fr" ? "Script AdSense activé dynamiquement !" : language === "zh" ? "AdSense 脚本已动态激活！" : "¡El script de AdSense se ha activado dinámicamente!"}
                           </p>
                         )}
                       </div>
@@ -4972,6 +5079,12 @@ export default function App() {
                           ? "To receive guestbook messages directly in your email inbox, create a free form at Formspree.io, and enter your Form ID below:"
                           : language === "pt"
                           ? "Para receber mensagens do livro de visitas diretamente em seu e-mail, crie um formulário gratuito no Formspree.io e digite o ID do formulário abaixo:"
+                          : language === "de"
+                          ? "Um Gästebuch-Nachrichten per E-Mail zu erhalten, erstelle ein Formular auf Formspree.io und gib deine Form-ID ein:"
+                          : language === "fr"
+                          ? "Pour recevoir les messages du livre d'or par e-mail, créez un formulaire gratuit sur Formspree.io et entrez votre ID ci-dessous :"
+                          : language === "zh"
+                          ? "要在邮箱接收留言通知，请在 Formspree.io 创建免费表单并填入表单 ID："
                           : "Para recibir los mensajes del libro de visitas directamente en tu correo electrónico, crea un formulario gratis en Formspree.io e ingresa el ID de tu formulario a continuación:"}
                       </p>
                       <div className="flex flex-col sm:flex-row gap-2 mt-1">
@@ -4989,7 +5102,7 @@ export default function App() {
                           }}
                           className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all cursor-pointer shadow-md active:scale-95"
                         >
-                          {language === "en" ? "Save ID" : "Guardar ID"}
+                          {language === "en" ? "Save ID" : language === "pt" ? "Salvar ID" : language === "de" ? "ID speichern" : language === "fr" ? "Enregistrer l'ID" : language === "zh" ? "保存 ID" : "Guardar ID"}
                         </button>
                       </div>
                       <div className="text-[10px] text-slate-500 flex items-center gap-1.5 mt-0.5">
@@ -4997,6 +5110,10 @@ export default function App() {
                         <span>
                           {language === "en"
                             ? "Current endpoint: https://formspree.io/f/" + guestbookFormspreeId
+                            : language === "fr"
+                            ? "Point de terminaison actuel : https://formspree.io/f/" + guestbookFormspreeId
+                            : language === "zh"
+                            ? "当前接收端点：https://formspree.io/f/" + guestbookFormspreeId
                             : "Enlace de envío actual: https://formspree.io/f/" + guestbookFormspreeId}
                         </span>
                       </div>
@@ -5010,6 +5127,12 @@ export default function App() {
                           ? "Steaming Coffee & Automated Digital Kit"
                           : language === "pt"
                           ? "Cafezinho & Kit Digital Automático"
+                          : language === "de"
+                          ? "Kaffee-Spende & Digitales Kit"
+                          : language === "fr"
+                          ? "Café Fumant & Kit Numérique Automatisé"
+                          : language === "zh"
+                          ? "热咖啡赞赏与自动数字礼盒"
                           : "Cafecito Humeante & Kit Digital Automático"}
                       </h5>
                       <p className="text-[11px] text-slate-400 leading-relaxed">
@@ -5017,13 +5140,19 @@ export default function App() {
                           ? "Set your Mercado Pago alias (shown with 1-click copy) and optionally a Digital Kit (PDF/audio bundle with automated checkout redirect) visible across all readings."
                           : language === "pt"
                           ? "Configure seu alias/chave (copiar em 1 clique) e, se desejar, um Kit Digital com entrega automática."
+                          : language === "de"
+                          ? "Lege deinen Alias fest und optional ein digitales Kit."
+                          : language === "fr"
+                          ? "Définissez votre alias (copie en 1 clic) et éventuellement un kit numérique avec téléchargement automatique."
+                          : language === "zh"
+                          ? "设置您的收款别名（支持一键复制），并可选配置在所有解读后展示的数字礼盒。"
                           : "Configura tu Alias/CVU (para que puedan copiarlo en 1 clic sin fricción) y, si querés, sumá un Kit Digital descargable con enlace directo de cobro/entrega automática."}
                       </p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div className="flex flex-col gap-1">
                           <label className="text-[10px] font-bold text-slate-400">
-                            {language === "en" ? "Mercado Pago Alias / CVU" : "Alias / CVU de Mercado Pago"}
+                            {language === "en" ? "Mercado Pago Alias / CVU" : language === "fr" ? "Alias / CVU Mercado Pago" : language === "zh" ? "Mercado Pago 别名 / CVU" : "Alias / CVU de Mercado Pago"}
                           </label>
                           <input
                             type="text"
@@ -5038,7 +5167,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1">
                           <label className="text-[10px] font-bold text-slate-400">
-                            {language === "en" ? "Mercado Pago Link" : "Enlace Mercado Pago"}
+                            {language === "en" ? "Mercado Pago Link" : language === "fr" ? "Lien Mercado Pago" : language === "zh" ? "Mercado Pago 链接" : "Enlace Mercado Pago"}
                           </label>
                           <input
                             type="url"
@@ -5053,7 +5182,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-slate-400">
-                            {language === "en" ? "PayPal Link" : "Enlace PayPal"}
+                            {language === "en" ? "PayPal Link" : language === "fr" ? "Lien PayPal" : language === "zh" ? "PayPal 链接" : "Enlace PayPal"}
                           </label>
                           <input
                             type="url"
@@ -5068,7 +5197,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1">
                           <label className="text-[10px] font-bold text-purple-300">
-                            {language === "en" ? "Digital Kit Title (optional)" : "Título del Kit Digital (opcional)"}
+                            {language === "en" ? "Digital Kit Title (optional)" : language === "fr" ? "Titre du Kit Numérique (optionnel)" : language === "zh" ? "数字礼盒标题（可选）" : "Título del Kit Digital (opcional)"}
                           </label>
                           <input
                             type="text"
@@ -5083,7 +5212,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1">
                           <label className="text-[10px] font-bold text-purple-300">
-                            {language === "en" ? "Price Label (optional)" : "Precio visible (opcional)"}
+                            {language === "en" ? "Price Label (optional)" : language === "fr" ? "Prix affiché (optionnel)" : language === "zh" ? "显示价格（可选）" : "Precio visible (opcional)"}
                           </label>
                           <input
                             type="text"
@@ -5098,7 +5227,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-purple-300">
-                            {language === "en" ? "Short Description (optional)" : "Descripción breve (opcional)"}
+                            {language === "en" ? "Short Description (optional)" : language === "fr" ? "Courte description (optionnel)" : language === "zh" ? "简短描述（可选）" : "Descripción breve (opcional)"}
                           </label>
                           <input
                             type="text"
@@ -5113,7 +5242,7 @@ export default function App() {
 
                         <div className="flex flex-col gap-1 sm:col-span-2">
                           <label className="text-[10px] font-bold text-purple-300">
-                            {language === "en" ? "Checkout / Download URL (optional)" : "Enlace de pago con descarga automática (opcional)"}
+                            {language === "en" ? "Checkout / Download URL (optional)" : language === "fr" ? "URL de paiement / téléchargement (optionnel)" : language === "zh" ? "支付/下载链接（可选）" : "Enlace de pago con descarga automática (opcional)"}
                           </label>
                           <input
                             type="url"
@@ -5130,12 +5259,16 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2 pt-1">
                         {monetizationSaved ? (
                           <span className="text-[11px] font-bold text-emerald-400">
-                            ✅ {language === "en" ? "Saved for all visitors!" : "¡Guardado para todos los visitantes!"}
+                            ✅ {language === "en" ? "Saved for all visitors!" : language === "fr" ? "Enregistré pour tous les visiteurs !" : language === "zh" ? "已为所有访客保存！" : "¡Guardado para todos los visitantes!"}
                           </span>
                         ) : (
                           <span className="text-[10px] text-slate-500">
                             {language === "en"
                               ? "Leave Digital Kit empty if you only want Cafecito."
+                              : language === "fr"
+                              ? "Laissez le Kit Numérique vide pour n'afficher que le Café."
+                              : language === "zh"
+                              ? "若仅展示赞赏咖啡，请将数字礼盒留空。"
                               : "Dejá el Kit Digital vacío si solo querés mostrar Cafecito."}
                           </span>
                         )}
@@ -5146,8 +5279,8 @@ export default function App() {
                           className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-slate-950 font-extrabold text-xs transition-all cursor-pointer shadow-md active:scale-95"
                         >
                           {monetizationSaving
-                            ? (language === "en" ? "Saving..." : "Guardando...")
-                            : (language === "en" ? "Save Cafecito & Kit" : "Guardar Cafecito y Kit")}
+                            ? (language === "en" ? "Saving..." : language === "fr" ? "Enregistrement..." : language === "zh" ? "保存中..." : "Guardando...")
+                            : (language === "en" ? "Save Cafecito & Kit" : language === "fr" ? "Enregistrer" : language === "zh" ? "保存设置" : "Guardar Cafecito y Kit")}
                         </button>
                       </div>
                     </div>
@@ -5169,33 +5302,33 @@ export default function App() {
                     <form onSubmit={handleGuestbookSubmit} className="bg-slate-950/20 border border-slate-900 rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
                       <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
                         <span>✍️</span>
-                        {language === "en" ? "Leave a Message" : language === "pt" ? "Deixe uma Mensagem" : "Dejar un Mensaje"}
+                        {language === "en" ? "Leave a Message" : language === "pt" ? "Deixe uma Mensagem" : language === "de" ? "Nachricht hinterlassen" : language === "fr" ? "Laisser un Message" : language === "zh" ? "留下祝福留言" : "Dejar un Mensaje"}
                       </h4>
                       
                       <div className="flex flex-col gap-1.5">
                         <label className="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wide">
-                          {language === "en" ? "Name" : language === "pt" ? "Nome" : "Nombre"} <span className="text-amber-500">*</span>
+                          {language === "en" ? "Name" : language === "pt" ? "Nome" : language === "de" ? "Name" : language === "fr" ? "Nom" : language === "zh" ? "您的名字" : "Nombre"} <span className="text-amber-500">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={guestbookName}
                           onChange={(e) => setGuestbookName(e.target.value)}
-                          placeholder={language === "en" ? "Your name..." : language === "pt" ? "Seu nome..." : "Tu nombre..."}
+                          placeholder={language === "en" ? "Your name..." : language === "pt" ? "Seu nome..." : language === "de" ? "Dein Name..." : language === "fr" ? "Votre nom..." : language === "zh" ? "请输入您的名字..." : "Tu nombre..."}
                           className="bg-slate-900/60 border border-slate-850 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20 transition-all w-full"
                         />
                       </div>
 
                       <div className="flex flex-col gap-1.5">
                         <label className="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wide">
-                          {language === "en" ? "Your Message" : language === "pt" ? "Sua Mensagem" : "Tu Mensaje"} <span className="text-amber-500">*</span>
+                          {language === "en" ? "Your Message" : language === "pt" ? "Sua Mensagem" : language === "de" ? "Deine Nachricht" : language === "fr" ? "Votre Message" : language === "zh" ? "您的留言" : "Tu Mensaje"} <span className="text-amber-500">*</span>
                         </label>
                         <textarea
                           required
                           rows={3}
                           value={guestbookMessage}
                           onChange={(e) => setGuestbookMessage(e.target.value)}
-                          placeholder={language === "en" ? "Write your message or comment here..." : language === "pt" ? "Escreva sua mensagem ou comentário aqui..." : "Escribe tu mensaje o comentario aquí..."}
+                          placeholder={language === "en" ? "Write your message or comment here..." : language === "pt" ? "Escreva sua mensagem ou comentário aqui..." : language === "de" ? "Schreibe hier deine Nachricht..." : language === "fr" ? "Écrivez votre message ou commentaire ici..." : language === "zh" ? "在此写下您的感悟或祝福..." : "Escribe tu mensaje o comentario aquí..."}
                           className="bg-slate-900/60 border border-slate-850 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/20 transition-all resize-none"
                         />
                       </div>
@@ -5210,12 +5343,12 @@ export default function App() {
                           {isSubmittingGuestbook ? (
                             <>
                               <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                              {language === "en" ? "Sending to the universe..." : language === "pt" ? "Enviando ao universo..." : "Enviando al universo..."}
+                              {language === "en" ? "Sending to the universe..." : language === "pt" ? "Enviando ao universo..." : language === "de" ? "Wird an das Universum gesendet..." : language === "fr" ? "Envoi vers l'univers..." : language === "zh" ? "正在传递至宇宙..." : "Enviando al universo..."}
                             </>
                           ) : (
                             <>
                               <span>🕊️</span>
-                              {language === "en" ? "Leave Comment" : language === "pt" ? "Deixar Comentário" : "Dejar Comentario"}
+                              {language === "en" ? "Leave Comment" : language === "pt" ? "Deixar Comentário" : language === "de" ? "Kommentar hinterlassen" : language === "fr" ? "Publier le Message" : language === "zh" ? "发送留言" : "Dejar Comentario"}
                             </>
                           )}
                         </button>
@@ -5232,6 +5365,12 @@ export default function App() {
                                 ? "Message sent successfully to the universe and template creator! Thank you."
                                 : language === "pt"
                                 ? "Mensagem enviada com sucesso para o universo e criador do site! Obrigado."
+                                : language === "de"
+                                ? "Nachricht erfolgreich an das Universum gesendet! Danke."
+                                : language === "fr"
+                                ? "Message envoyé avec succès à l'univers et au créateur ! Merci."
+                                : language === "zh"
+                                ? "您的留言已成功发送！感谢您的分享。"
                                 : "¡Mensaje enviado con éxito al universo y al creador del sitio! Gracias por tu mensaje."}
                             </span>
                           </motion.div>
@@ -5264,7 +5403,7 @@ export default function App() {
                                   </span>
                                 </div>
                                 <span className="text-[9px] text-slate-600 font-mono">
-                                  {new Date(msg.date).toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' })}
+                                  {new Date(msg.date).toLocaleDateString(language === "zh" ? "zh-CN" : language === "fr" ? "fr-FR" : language === "de" ? "de-DE" : language === "pt" ? "pt-BR" : language === "en" ? "en-US" : "es-ES", { day: 'numeric', month: 'short', year: 'numeric' })}
                                 </span>
                               </div>
                               <p className="text-xs sm:text-[13px] text-slate-300 font-medium leading-relaxed font-serif break-words">
@@ -5302,7 +5441,7 @@ export default function App() {
                   <div>
                     <h4 className="text-xs font-bold text-slate-200">Recordatorios de Atención Plena</h4>
                     <p className="text-[10px] text-slate-500 mt-0.5">
-                      {language === "en" ? "Periodic mindfulness messages" : language === "pt" ? "Mensagens periódicas de atenção plena" : "Mensajes de atención plena periódicos"}
+                      {language === "en" ? "Periodic mindfulness messages" : language === "pt" ? "Mensagens periódicas de atenção plena" : language === "de" ? "Regelmäßige Achtsamkeitsbotschaften" : language === "fr" ? "Messages périodiques de pleine conscience" : language === "zh" ? "定时正念提醒消息" : "Mensajes de atención plena periódicos"}
                     </p>
                   </div>
                 </div>
@@ -5368,7 +5507,7 @@ export default function App() {
               <div className="flex flex-col gap-3">
                 {readingsHistory.length === 0 ? (
                   <div className="p-6 bg-slate-900/10 border border-slate-900/60 rounded-3xl text-center text-xs text-slate-500 font-semibold italic">
-                    {language === "en" ? "You haven't saved any readings yet. Perform a query to begin!" : language === "pt" ? "Você ainda não salvou nenhuma consulta. Faça uma consulta para começar!" : "Aún no has guardado ninguna lectura. ¡Realiza una consulta para comenzar!"}
+                    {language === "en" ? "You haven't saved any readings yet. Perform a query to begin!" : language === "pt" ? "Você ainda não salvou nenhuma consulta. Faça uma consulta para começar!" : language === "de" ? "Du hast noch keine Lesungen gespeichert. Starte eine Abfrage!" : language === "fr" ? "Vous n'avez pas encore enregistré de lectures. Lancez une consultation pour commencer !" : language === "zh" ? "您尚未保存任何解读记录，开始一次占卜或冥想吧！" : "Aún no has guardado ninguna lectura. ¡Realiza una consulta para comenzar!"}
                   </div>
                 ) : (
                   readingsHistory.map((record) => (
@@ -5565,10 +5704,10 @@ export default function App() {
                 <motion.div variants={readingItemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
-                      {language === "en" ? "READING REPORT" : language === "pt" ? "RELATÓRIO DA LEITURA" : "INFORME DE LA LECTURA"}
+                      {language === "en" ? "READING REPORT" : language === "pt" ? "RELATÓRIO DA LEITURA" : language === "de" ? "LESUNGSBERICHT" : language === "fr" ? "RAPPORT DE LECTURE" : language === "zh" ? "解读报告" : "INFORME DE LA LECTURA"}
                     </span>
                     <h2 className="font-serif text-lg font-bold text-slate-100 mt-1">
-                      {language === "en" ? "Therapeutic Tarot Reading" : language === "pt" ? "Leitura de Tarot Terapêutico" : "Lectura de Tarot Terapéutico"}
+                      {language === "en" ? "Therapeutic Tarot Reading" : language === "pt" ? "Leitura de Tarot Terapêutico" : language === "de" ? "Therapeutische Tarot-Lesung" : language === "fr" ? "Lecture de Tarot Thérapeutique" : language === "zh" ? "疗愈塔罗牌解读" : "Lectura de Tarot Terapéutico"}
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -5597,31 +5736,31 @@ export default function App() {
                     >
                       <Image className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Export as Image" : language === "pt" ? "Exportar como Imagem" : "Exportar como Imagen"}
+                        {language === "en" ? "Export as Image" : language === "pt" ? "Exportar como Imagem" : language === "de" ? "Als Bild exportieren" : language === "fr" ? "Exporter en Image" : language === "zh" ? "导出为图片" : "Exportar como Imagen"}
                       </span>
                     </button>
                     <button
-                      onClick={() => exportReadingAsPdf("tarot", language === "en" ? "Therapeutic Tarot" : language === "pt" ? "Tarot Terapêutico" : language === "de" ? "Therapeutisches Tarot" : "Tarot Terapéutico", tarotQuestion, tarotReading, language)}
+                      onClick={() => exportReadingAsPdf("tarot", language === "en" ? "Therapeutic Tarot" : language === "pt" ? "Tarot Terapêutico" : language === "de" ? "Therapeutisches Tarot" : language === "fr" ? "Tarot Thérapeutique" : language === "zh" ? "疗愈塔罗" : "Tarot Terapéutico", tarotQuestion, tarotReading, language)}
                       className="px-4 py-2 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
                     >
                       <Download className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Export as PDF" : language === "pt" ? "Exportar como PDF" : language === "de" ? "Als PDF exportieren" : "Exportar como PDF"}
+                        {language === "en" ? "Export as PDF" : language === "pt" ? "Exportar como PDF" : language === "de" ? "Als PDF exportieren" : language === "fr" ? "Exporter en PDF" : language === "zh" ? "导出 PDF" : "Exportar como PDF"}
                       </span>
                     </button>
                     <button
                       onClick={() => {
-                        const title = language === "en" ? "Therapeutic Tarot Reading" : language === "pt" ? "Leitura de Tarot Terapêutico" : "Lectura de Tarot Terapéutico";
-                        const extra = `${language === "en" ? "Drawn Cards" : language === "pt" ? "Cartas Reveladas" : "Arcanos Revelados"}:\n` + 
+                        const title = language === "en" ? "Therapeutic Tarot Reading" : language === "pt" ? "Leitura de Tarot Terapêutico" : language === "de" ? "Therapeutische Tarot-Lesung" : language === "fr" ? "Lecture de Tarot Thérapeutique" : language === "zh" ? "疗愈塔罗牌解读" : "Lectura de Tarot Terapéutico";
+                        const extra = `${language === "en" ? "Drawn Cards" : language === "pt" ? "Cartas Reveladas" : language === "de" ? "Gezogene Karten" : language === "fr" ? "Cartes Tirées" : language === "zh" ? "揭示牌面" : "Arcanos Revelados"}:\n` + 
                           (tarotReading.interpretations?.map((item: any) => `- ${item.positionName}: ${item.cardName}`).join("\n") || "") + 
-                          (tarotReading.advice ? `\n\n${language === "en" ? "Advice" : language === "pt" ? "Conselho" : "Consejo"}: ${tarotReading.advice}` : "");
+                          (tarotReading.advice ? `\n\n${language === "en" ? "Advice" : language === "pt" ? "Conselho" : language === "de" ? "Rat" : language === "fr" ? "Conseil" : language === "zh" ? "指引建议" : "Consejo"}: ${tarotReading.advice}` : "");
                         handleShareReading(title, tarotReading.summary, extra);
                       }}
                       className="px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/20 hover:border-blue-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
                     >
                       <Share2 className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Share Reading" : language === "pt" ? "Compartilhar" : "Compartir Lectura"}
+                        {language === "en" ? "Share Reading" : language === "pt" ? "Compartilhar" : language === "de" ? "Lesung teilen" : language === "fr" ? "Partager" : language === "zh" ? "分享解读" : "Compartir Lectura"}
                       </span>
                     </button>
                   </div>
@@ -5675,7 +5814,7 @@ export default function App() {
                   onDownloadPdf={() =>
                     exportReadingAsPdf(
                       "tarot",
-                      language === "en" ? "Therapeutic Tarot" : language === "pt" ? "Tarot Terapêutico" : language === "de" ? "Therapeutisches Tarot" : "Tarot Terapéutico",
+                      language === "en" ? "Therapeutic Tarot" : language === "pt" ? "Tarot Terapêutico" : language === "de" ? "Therapeutisches Tarot" : language === "fr" ? "Tarot Thérapeutique" : language === "zh" ? "疗愈塔罗" : "Tarot Terapéutico",
                       tarotQuestion,
                       tarotReading,
                       language
@@ -5705,7 +5844,7 @@ export default function App() {
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[10px] font-bold text-slate-400 tracking-wider">
-                      {language === "en" ? "YOUR INQUIRY TO THE RUNES (OPTIONAL):" : language === "pt" ? "SUA DÚVIDA ÀS RUNAS (OPCIONAL):" : "TU DUDA A LAS RUNAS (OPCIONAL):"}
+                      {language === "en" ? "YOUR INQUIRY TO THE RUNES (OPTIONAL):" : language === "pt" ? "SUA DÚVIDA ÀS RUNAS (OPCIONAL):" : language === "de" ? "DEINE FRAGE AN DIE RUNEN (OPTIONAL):" : language === "fr" ? "VOTRE QUESTION AUX RUNES (OPTIONNEL) :" : language === "zh" ? "您想向符文询问的问题（可选）：" : "TU DUDA A LAS RUNAS (OPCIONAL):"}
                     </label>
                     <input
                       type="text"
@@ -5860,7 +5999,7 @@ export default function App() {
                   <div>
                     <span className="text-[10px] font-bold tracking-widest text-purple-400 uppercase">MENSAJE DEL FUTHARK</span>
                     <h2 className="font-serif text-lg font-bold text-slate-100 mt-1">
-                      {language === "en" ? "Ancestral Runes Reading" : language === "pt" ? "Leitura de Runas Ancestrais" : "Lectura de Runas Ancestrales"}
+                      {language === "en" ? "Ancestral Runes Reading" : language === "pt" ? "Leitura de Runas Ancestrais" : language === "de" ? "Ahnen-Runenlesung" : language === "fr" ? "Lecture des Runes Ancestrales" : language === "zh" ? "远古符文解读" : "Lectura de Runas Ancestrales"}
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -5889,31 +6028,31 @@ export default function App() {
                     >
                       <Image className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Export as Image" : language === "pt" ? "Exportar como Imagem" : "Exportar como Imagen"}
+                        {language === "en" ? "Export as Image" : language === "pt" ? "Exportar como Imagem" : language === "de" ? "Als Bild exportieren" : language === "fr" ? "Exporter en Image" : language === "zh" ? "导出为图片" : "Exportar como Imagen"}
                       </span>
                     </button>
                     <button
-                      onClick={() => exportReadingAsPdf("runas", language === "en" ? "Ancestral Runas" : language === "pt" ? "Runas Ancestrais" : language === "de" ? "Ahnenschrift-Runen" : "Runas Ancestrales", runesQuestion, runesReading, language)}
+                      onClick={() => exportReadingAsPdf("runas", language === "en" ? "Ancestral Runas" : language === "pt" ? "Runas Ancestrais" : language === "de" ? "Ahnenschrift-Runen" : language === "fr" ? "Runes Ancestrales" : language === "zh" ? "远古符文" : "Runas Ancestrales", runesQuestion, runesReading, language)}
                       className="px-4 py-2 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
                     >
                       <Download className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Export as PDF" : language === "pt" ? "Exportar como PDF" : language === "de" ? "Als PDF exportieren" : "Exportar como PDF"}
+                        {language === "en" ? "Export as PDF" : language === "pt" ? "Exportar como PDF" : language === "de" ? "Als PDF exportieren" : language === "fr" ? "Exporter en PDF" : language === "zh" ? "导出 PDF" : "Exportar como PDF"}
                       </span>
                     </button>
                     <button
                       onClick={() => {
-                        const title = language === "en" ? "Ancestral Runes Reading" : language === "pt" ? "Leitura de Runas Ancestrais" : "Lectura de Runas Ancestrales";
-                        const extra = `${language === "en" ? "Drawn Runes" : language === "pt" ? "Runas Reveladas" : "Runas Reveladas"}:\n` + 
+                        const title = language === "en" ? "Ancestral Runes Reading" : language === "pt" ? "Leitura de Runas Ancestrais" : language === "de" ? "Ahnen-Runenlesung" : language === "fr" ? "Lecture des Runes Ancestrales" : language === "zh" ? "远古符文解读" : "Lectura de Runas Ancestrales";
+                        const extra = `${language === "en" ? "Drawn Runes" : language === "pt" ? "Runas Reveladas" : language === "de" ? "Gezogene Runen" : language === "fr" ? "Runes Tirées" : language === "zh" ? "揭示符文" : "Runas Reveladas"}:\n` + 
                           (runesReading.interpretations?.map((item: any) => `- ${item.positionName}: ${item.runeName}`).join("\n") || "") + 
-                          (runesReading.advice ? `\n\n${language === "en" ? "Advice" : language === "pt" ? "Conselho" : "Consejo"}: ${runesReading.advice}` : "");
+                          (runesReading.advice ? `\n\n${language === "en" ? "Advice" : language === "pt" ? "Conselho" : language === "de" ? "Rat" : language === "fr" ? "Conseil" : language === "zh" ? "指引建议" : "Consejo"}: ${runesReading.advice}` : "");
                         handleShareReading(title, runesReading.summary, extra);
                       }}
                       className="px-4 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/20 hover:border-blue-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
                     >
                       <Share2 className="w-4 h-4" />
                       <span>
-                        {language === "en" ? "Share Reading" : language === "pt" ? "Compartilhar" : "Compartir Lectura"}
+                        {language === "en" ? "Share Reading" : language === "pt" ? "Compartilhar" : language === "de" ? "Lesung teilen" : language === "fr" ? "Partager" : language === "zh" ? "分享解读" : "Compartir Lectura"}
                       </span>
                     </button>
                   </div>
@@ -5964,7 +6103,7 @@ export default function App() {
                   onDownloadPdf={() =>
                     exportReadingAsPdf(
                       "runas",
-                      language === "en" ? "Ancestral Runes" : language === "pt" ? "Runas Ancestrais" : language === "de" ? "Ahnenschrift-Runen" : "Runas Ancestrales",
+                      language === "en" ? "Ancestral Runes" : language === "pt" ? "Runas Ancestrais" : language === "de" ? "Ahnenschrift-Runen" : language === "fr" ? "Runes Ancestrales" : language === "zh" ? "远古符文" : "Runas Ancestrales",
                       runesQuestion,
                       runesReading,
                       language
@@ -6008,12 +6147,12 @@ export default function App() {
                             stopReadingResultSpeech={stopReadingResultSpeech}
                           />
                           <button
-                            onClick={() => exportReadingAsPdf("luna", language === "en" ? "Lunar Influence Alignment" : language === "pt" ? "Influência Lunar" : "Alineación Lunar Real", `${language === "en" ? "Moon phase" : language === "pt" ? "Fase da lua" : "Fase lunar"}: ${lunaPhase.phaseName}`, lunaReading, language)}
+                            onClick={() => exportReadingAsPdf("luna", language === "en" ? "Lunar Influence Alignment" : language === "pt" ? "Influência Lunar" : language === "de" ? "Mondphasen-Ausrichtung" : language === "fr" ? "Alignement Lunaire" : language === "zh" ? "月相能量校准" : "Alineación Lunar Real", `${language === "en" ? "Moon phase" : language === "pt" ? "Fase da lua" : language === "de" ? "Mondphase" : language === "fr" ? "Phase lunaire" : language === "zh" ? "月相" : "Fase lunar"}: ${lunaPhase.phaseName}`, lunaReading, language)}
                             className="px-3 py-1 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl text-[10px] font-bold uppercase transition-all duration-300 flex items-center gap-1.5 select-none cursor-pointer hover:scale-[1.02]"
                           >
                             <Download className="w-3 h-3 text-emerald-400 shrink-0" />
                             <span>
-                              {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : "Exportar PDF"}
+                              {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : language === "fr" ? "Exporter PDF" : language === "zh" ? "导出 PDF" : "Exportar PDF"}
                             </span>
                           </button>
                         </div>
@@ -6130,26 +6269,26 @@ export default function App() {
                       stopReadingResultSpeech={stopReadingResultSpeech}
                     />
                     <button
-                      onClick={() => exportReadingAsPdf("arbol", language === "en" ? "Tree of Life Alignment" : language === "pt" ? "Alinhamento da Árvore da Vida" : "Alineación del Árbol de la Vida", `Nacimiento: ${treeBirth || ""} | Área: ${treeArea || "General"}`, treeReading, language)}
+                      onClick={() => exportReadingAsPdf("arbol", language === "en" ? "Tree of Life Alignment" : language === "pt" ? "Alinhamento da Árvore da Vida" : language === "de" ? "Ausrichtung des Lebensbaums" : language === "fr" ? "Alignement de l'Arbre de Vie" : language === "zh" ? "生命之树校准" : "Alineación del Árbol de la Vida", `${language === "en" ? "Birth" : language === "pt" ? "Nascimento" : language === "de" ? "Geburt" : language === "fr" ? "Naissance" : language === "zh" ? "出生日期" : "Nacimiento"}: ${treeBirth || ""} | ${language === "en" ? "Area" : language === "pt" ? "Área" : language === "de" ? "Bereich" : language === "fr" ? "Domaine" : language === "zh" ? "领域" : "Área"}: ${treeArea || "General"}`, treeReading, language)}
                       className="px-3.5 py-1.5 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl text-[11px] font-bold uppercase transition-all duration-300 flex items-center gap-2 select-none cursor-pointer hover:scale-[1.02]"
                     >
                       <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>
-                        {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : "Exportar PDF"}
+                        {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : language === "fr" ? "Exporter PDF" : language === "zh" ? "导出 PDF" : "Exportar PDF"}
                       </span>
                     </button>
                     <button
                       onClick={() => {
-                        const title = language === "en" ? `Tree of Life Alignment: ${treeReading.activeSefirah?.name || ""}` : language === "pt" ? `Alinhamento da Árvore da Vida: ${treeReading.activeSefirah?.name || ""}` : `Alineación del Árbol de la Vida: ${treeReading.activeSefirah?.name || ""}`;
-                        const extra = `${language === "en" ? "Blessing" : language === "pt" ? "Bênção" : "Bendición"}: "${treeReading.blessing || ""}"` +
-                          (treeReading.kabbalisticMeditation ? `\n\n${language === "en" ? "Kabbalistic Meditation" : language === "pt" ? "Meditação Cabalística" : "Meditación Cabalística"}: ${treeReading.kabbalisticMeditation.title || ""}` : "");
+                        const title = language === "en" ? `Tree of Life Alignment: ${treeReading.activeSefirah?.name || ""}` : language === "pt" ? `Alinhamento da Árvore da Vida: ${treeReading.activeSefirah?.name || ""}` : language === "de" ? `Ausrichtung des Lebensbaums: ${treeReading.activeSefirah?.name || ""}` : language === "fr" ? `Alignement de l'Arbre de Vie : ${treeReading.activeSefirah?.name || ""}` : language === "zh" ? `生命之树校准：${treeReading.activeSefirah?.name || ""}` : `Alineación del Árbol de la Vida: ${treeReading.activeSefirah?.name || ""}`;
+                        const extra = `${language === "en" ? "Blessing" : language === "pt" ? "Bênção" : language === "de" ? "Segen" : language === "fr" ? "Bénédiction" : language === "zh" ? "祝福" : "Bendición"}: "${treeReading.blessing || ""}"` +
+                          (treeReading.kabbalisticMeditation ? `\n\n${language === "en" ? "Kabbalistic Meditation" : language === "pt" ? "Meditação Cabalística" : language === "de" ? "Kabbalistische Meditation" : language === "fr" ? "Méditation Kabbalistique" : language === "zh" ? "卡巴拉冥想" : "Meditación Cabalística"}: ${treeReading.kabbalisticMeditation.title || ""}` : "");
                         handleShareReading(title, treeReading.alignmentExplanation || "", extra);
                       }}
                       className="px-3.5 py-1.5 bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/20 hover:border-blue-500/40 rounded-xl text-[11px] font-bold uppercase transition-all duration-300 flex items-center gap-2 select-none cursor-pointer hover:scale-[1.02]"
                     >
                       <Share2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                       <span>
-                        {language === "en" ? "Share" : language === "pt" ? "Compartilhar" : "Compartir"}
+                        {language === "en" ? "Share" : language === "pt" ? "Compartilhar" : language === "de" ? "Teilen" : language === "fr" ? "Partager" : language === "zh" ? "分享" : "Compartir"}
                       </span>
                     </button>
                   </div>
@@ -6215,8 +6354,8 @@ export default function App() {
                   onDownloadPdf={() =>
                     exportReadingAsPdf(
                       "arbol",
-                      language === "en" ? "Tree of Life Alignment" : language === "pt" ? "Alinhamento da Árvore da Vida" : "Alineación del Árbol de la Vida",
-                      `Nacimiento: ${treeBirth || ""} | Área: ${treeArea || "General"}`,
+                      language === "en" ? "Tree of Life Alignment" : language === "pt" ? "Alinhamento da Árvore da Vida" : language === "de" ? "Ausrichtung des Lebensbaums" : language === "fr" ? "Alignement de l'Arbre de Vie" : language === "zh" ? "生命之树校准" : "Alineación del Árbol de la Vida",
+                      `${language === "en" ? "Birth" : language === "pt" ? "Nascimento" : language === "de" ? "Geburt" : language === "fr" ? "Naissance" : language === "zh" ? "出生日期" : "Nacimiento"}: ${treeBirth || ""} | ${language === "en" ? "Area" : language === "pt" ? "Área" : language === "de" ? "Bereich" : language === "fr" ? "Domaine" : language === "zh" ? "领域" : "Área"}: ${treeArea || "General"}`,
                       treeReading,
                       language
                     )
@@ -6358,12 +6497,12 @@ export default function App() {
                       stopReadingResultSpeech={stopReadingResultSpeech}
                     />
                     <button
-                      onClick={() => exportReadingAsPdf("numerologia", language === "en" ? "Pythagorean Numerology" : language === "pt" ? "Numerologia Pitagórica" : "Numerología Pitagórica", `Nombre: ${numName || ""} | Nacimiento: ${numBirth || ""}`, numerologyReading, language)}
+                      onClick={() => exportReadingAsPdf("numerologia", language === "en" ? "Pythagorean Numerology" : language === "pt" ? "Numerologia Pitagórica" : language === "de" ? "Pythagoreische Numerologie" : language === "fr" ? "Numérologie Pythagoricienne" : language === "zh" ? "毕达哥拉斯数字命理学" : "Numerología Pitagórica", `${language === "en" ? "Name" : language === "pt" ? "Nome" : language === "de" ? "Name" : language === "fr" ? "Nom" : language === "zh" ? "姓名" : "Nombre"}: ${numName || ""} | ${language === "en" ? "Birth" : language === "pt" ? "Nascimento" : language === "de" ? "Geburt" : language === "fr" ? "Naissance" : language === "zh" ? "出生日期" : "Nacimiento"}: ${numBirth || ""}`, numerologyReading, language)}
                       className="px-3.5 py-1.5 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl text-[11px] font-bold uppercase transition-all duration-300 flex items-center gap-2 select-none cursor-pointer hover:scale-[1.02]"
                     >
                       <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>
-                        {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : "Exportar PDF"}
+                        {language === "en" ? "Export PDF" : language === "pt" ? "Exportar PDF" : language === "de" ? "PDF Exportieren" : language === "fr" ? "Exporter PDF" : language === "zh" ? "导出 PDF" : "Exportar PDF"}
                       </span>
                     </button>
                   </div>
@@ -6438,8 +6577,8 @@ export default function App() {
                   onDownloadPdf={() =>
                     exportReadingAsPdf(
                       "numerologia",
-                      language === "en" ? "Pythagorean Numerology" : language === "pt" ? "Numerologia Pitagórica" : "Numerología Pitagórica",
-                      `Nombre: ${numName || ""} | Nacimiento: ${numBirth || ""}`,
+                      language === "en" ? "Pythagorean Numerology" : language === "pt" ? "Numerologia Pitagórica" : language === "de" ? "Pythagoreische Numerologie" : language === "fr" ? "Numérologie Pythagoricienne" : language === "zh" ? "毕达哥拉斯数字命理学" : "Numerología Pitagórica",
+                      `${language === "en" ? "Name" : language === "pt" ? "Nome" : language === "de" ? "Name" : language === "fr" ? "Nom" : language === "zh" ? "姓名" : "Nombre"}: ${numName || ""} | ${language === "en" ? "Birth" : language === "pt" ? "Nascimento" : language === "de" ? "Geburt" : language === "fr" ? "Naissance" : language === "zh" ? "出生日期" : "Nacimiento"}: ${numBirth || ""}`,
                       numerologyReading,
                       language
                     )
@@ -6529,12 +6668,12 @@ export default function App() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-slate-200">
-                    {language === "en" ? "Ambient Nature Sound" : language === "pt" ? "Som Ambiente da Natureza" : "Sonido Ambiental de la Naturaleza"}
+                    {language === "en" ? "Ambient Nature Sound" : language === "pt" ? "Som Ambiente da Natureza" : language === "de" ? "Natur-Umgebungsgeräusch" : language === "fr" ? "Son Ambiant de la Nature" : language === "zh" ? "自然环境音效" : "Sonido Ambiental de la Naturaleza"}
                   </h4>
                   <p className="text-[10px] text-slate-400 mt-0.5">
                     {librarySoundActive 
-                      ? (language === "en" ? "Playing automatically for deep immersion" : language === "pt" ? "Tocando automaticamente para imersão profunda" : "Sonido activo para máxima inmersión")
-                      : (language === "en" ? "Sound is paused" : language === "pt" ? "O som está pausado" : "Sonido pausado")
+                      ? (language === "en" ? "Playing automatically for deep immersion" : language === "pt" ? "Tocando automaticamente para imersão profunda" : language === "de" ? "Wird automatisch für tiefe Immersion abgespielt" : language === "fr" ? "Lecture automatique pour une immersion profonde" : language === "zh" ? "正在自动播放以获得深度沉浸体验" : "Sonido activo para máxima inmersión")
+                      : (language === "en" ? "Sound is paused" : language === "pt" ? "O som está pausado" : language === "de" ? "Ton ist pausiert" : language === "fr" ? "Le son est en pause" : language === "zh" ? "声音已暂停" : "Sonido pausado")
                     }
                   </p>
                 </div>
@@ -6555,7 +6694,7 @@ export default function App() {
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    🍃 {language === "en" ? "Wind" : language === "pt" ? "Vento" : "Viento Suave"}
+                    🍃 {language === "en" ? "Wind" : language === "pt" ? "Vento" : language === "de" ? "Sanfter Wind" : language === "fr" ? "Vent Doux" : language === "zh" ? "微风" : "Viento Suave"}
                   </button>
                   <button
                     onClick={() => {
@@ -6568,7 +6707,7 @@ export default function App() {
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    🦗 {language === "en" ? "Crickets" : language === "pt" ? "Grilos" : "Grillos de Noche"}
+                    🦗 {language === "en" ? "Crickets" : language === "pt" ? "Grilos" : language === "de" ? "Nachtgrillen" : language === "fr" ? "Grillons" : language === "zh" ? "夜虫鸣" : "Grillos de Noche"}
                   </button>
                 </div>
 
@@ -7049,11 +7188,11 @@ export default function App() {
           <button
             onClick={() => setShowCoffeeOptions(!showCoffeeOptions)}
             className="flex flex-col items-center justify-center gap-1.5 text-xs sm:text-sm font-black text-amber-400 hover:text-amber-300 transition-all duration-300 select-none cursor-pointer bg-transparent border-0 group"
-            title={language === "en" ? "Buy me a steaming coffee" : language === "pt" ? "Me pagar um cafezinho fumegante" : "Invítame a un cafecito humeante"}
+            title={language === "en" ? "Buy me a steaming coffee" : language === "pt" ? "Me pagar um cafezinho fumegante" : language === "de" ? "Spendier mir einen dampfenden Kaffee" : language === "fr" ? "Offrez-moi un café fumant" : language === "zh" ? "请我喝杯热咖啡" : "Invítame a un cafecito humeante"}
           >
             <span className="flex items-center gap-1 group-hover:underline">
               <TwinkleText
-                text={language === "en" ? "Buy me a steaming coffee" : language === "pt" ? "Me pague um cafezinho fumegante" : "Invítame a un cafecito humeante"}
+                text={language === "en" ? "Buy me a steaming coffee" : language === "pt" ? "Me pague um cafezinho fumegante" : language === "de" ? "Spendier mir einen dampfenden Kaffee" : language === "fr" ? "Offrez-moi un café fumant" : language === "zh" ? "请我喝杯热咖啡" : "Invítame a un cafecito humeante"}
                 glowColor="rgba(245, 158, 11, 0.55)"
                 className="font-black"
               />
@@ -7135,14 +7274,14 @@ export default function App() {
           <button
             onClick={handleVisitsClick}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/50 hover:bg-slate-850 border border-slate-800 hover:border-slate-700 text-[10px] transition-all cursor-pointer select-none active:scale-95 shadow-md shadow-black/40"
-            title={language === "en" ? "Click to reset or return to Home" : "Clic para reiniciar o volver al Inicio"}
+            title={language === "en" ? "Click to reset or return to Home" : language === "pt" ? "Clique para reiniciar ou voltar ao Início" : language === "de" ? "Klicken, um zurückzusetzen oder zur Startseite zurückzukehren" : language === "fr" ? "Cliquez pour réinitialiser ou revenir à l'accueil" : language === "zh" ? "点击重置或返回首页" : "Clic para reiniciar o volver al Inicio"}
           >
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500 shadow-[0_0_8px_rgba(251,191,36,0.8)]"></span>
             </span>
             <span className="text-slate-300 font-semibold flex items-center gap-1">
-              <span>{language === "en" ? "Visitors:" : "Visitantes:"}</span>
+              <span>{language === "en" ? "Visitors:" : language === "pt" ? "Visitantes:" : language === "de" ? "Besucher:" : language === "fr" ? "Visiteurs :" : language === "zh" ? "访客数：" : "Visitantes:"}</span>
               <span className="font-mono text-amber-400 font-bold animate-twinkle">
                 {visitorCount.toLocaleString()}
               </span>
@@ -7157,7 +7296,7 @@ export default function App() {
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
             </span>
             <span className="text-slate-300 font-semibold flex items-center gap-1">
-              <span>{language === "en" ? "Online Visitors:" : language === "pt" ? "Visitantes online:" : "Visitantes en línea:"}</span>
+              <span>{language === "en" ? "Online Visitors:" : language === "pt" ? "Visitantes online:" : language === "de" ? "Besucher online:" : language === "fr" ? "Visiteurs en ligne :" : language === "zh" ? "在线访客：" : "Visitantes en línea:"}</span>
               <span className="font-mono text-emerald-400 font-bold animate-pulse">
                 {onlineCount.toLocaleString()}
               </span>
@@ -7189,11 +7328,19 @@ export default function App() {
               <div className="text-center">
                 <span className="text-2xl block mb-2 select-none">🔮</span>
                 <h3 className="font-serif text-lg font-bold text-slate-100 text-gradient-gold">
-                  {language === "en" ? "Spiritual Alignment" : "Alineación Espiritual"}
+                  {language === "en" ? "Spiritual Alignment" : language === "pt" ? "Alinhamento Espiritual" : language === "de" ? "Spirituelle Ausrichtung" : language === "fr" ? "Alignement Spirituel" : language === "zh" ? "灵性校准" : "Alineación Espiritual"}
                 </h3>
                 <p className="text-xs text-slate-400 mt-2 leading-relaxed">
                   {language === "en" 
                     ? "Would you like to return to the Home page or completely restart your spiritual session?" 
+                    : language === "pt"
+                    ? "Gostaria de voltar à página inicial ou reiniciar sua sessão espiritual completamente?"
+                    : language === "de"
+                    ? "Möchten Sie zur Startseite zurückkehren oder Ihre spirituelle Sitzung vollständig neu starten?"
+                    : language === "fr"
+                    ? "Souhaitez-vous revenir à la page d'accueil ou réinitialiser complètement votre session spirituelle ?"
+                    : language === "zh"
+                    ? "您想返回首页还是完全重新开始您的灵性会话？"
                     : "¿Deseas volver a la página de Inicio o reiniciar tu sesión espiritual por completo?"}
                 </p>
               </div>
@@ -7218,6 +7365,10 @@ export default function App() {
                       ? "Excluir meu dispositivo dos contadores"
                       : language === "de"
                       ? "Mein Gerät von Zählern ausschließen"
+                      : language === "fr"
+                      ? "Exclure mon appareil des compteurs"
+                      : language === "zh"
+                      ? "从计数器中排除我的设备"
                       : "Excluir mi dispositivo del contador"}
                   </span>
                   <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900/80">
@@ -7229,21 +7380,21 @@ export default function App() {
                   onClick={handleReturnHome}
                   className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
                 >
-                  🏠 {language === "en" ? "Return to Home" : "Volver al Inicio"}
+                  🏠 {language === "en" ? "Return to Home" : language === "pt" ? "Voltar ao Início" : language === "de" ? "Zur Startseite" : language === "fr" ? "Retour à l'Accueil" : language === "zh" ? "返回首页" : "Volver al Inicio"}
                 </button>
 
                 <button
                   onClick={handleFullReset}
                   className="w-full bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
                 >
-                  🔄 {language === "en" ? "Restart Entire Site" : "Reiniciar Sitio Completo"}
+                  🔄 {language === "en" ? "Restart Entire Site" : language === "pt" ? "Reiniciar Site Completo" : language === "de" ? "Gesamte Website neu starten" : language === "fr" ? "Réinitialiser tout le site" : language === "zh" ? "重置整个网站" : "Reiniciar Sitio Completo"}
                 </button>
 
                 <button
                   onClick={() => setShowResetModal(false)}
                   className="w-full bg-slate-950/60 hover:bg-slate-950 border border-slate-800 text-slate-400 font-bold text-xs py-3 rounded-xl transition-all flex items-center justify-center"
                 >
-                  {language === "en" ? "Cancel" : "Cancelar"}
+                  {language === "en" ? "Cancel" : language === "pt" ? "Cancelar" : language === "de" ? "Abbrechen" : language === "fr" ? "Annuler" : language === "zh" ? "取消" : "Cancelar"}
                 </button>
               </div>
             </motion.div>

@@ -61,7 +61,6 @@ interface TelemetryStats {
   events: CustomEvents;
   logs: LiveLog[];
   isSentryConfigured: boolean;
-  isMixpanelConfigured: boolean;
 }
 
 const TRANSLATIONS = {
@@ -89,18 +88,15 @@ const TRANSLATIONS = {
     zenAdvice: "Guía Zen",
     liveLogs: "TERMINAL DE REGISTROS EN VIVO (TELEMETRÍA)",
     logEmpty: "Esperando tráfico de peticiones... Realiza alguna consulta de Tarot o medita para ver logs en vivo.",
-    integrations: "INTEGRACIONES DE OBSERVABILIDAD DE NIVEL PROFESIONAL (100% GRATIS)",
-    integrationDesc: "Para conectarte de manera permanente a paneles avanzados de métricas, alarmas y monitoreo continuo, puedes configurar estos proveedores gratuitos líderes del mercado. Sigue la guía de abajo:",
+    integrations: "INTEGRACIÓN DE OBSERVABILIDAD PROFESIONAL (100% GRATIS)",
+    integrationDesc: "Para conectarte de manera permanente a paneles avanzados de monitoreo de errores y rendimiento continuo, puedes configurar Sentry de forma gratuita. Sigue la guía de abajo:",
     sentryTitle: "Sentry (Monitoreo de Errores y Web Vitals)",
     sentryStatusActive: "Conectado de forma segura. Capturando excepciones y latencias.",
     sentryStatusInactive: "No configurado. Sentry es el estándar industrial para rastreo de errores con un plan 100% gratuito (10.000 errores mensuales).",
-    mixpanelTitle: "Mixpanel (Métricas de Tráfico y Uso)",
-    mixpanelStatusActive: "Conectado. Enviando eventos de comportamiento anónimos.",
-    mixpanelStatusInactive: "No configurado. Mixpanel te permite crear embudos de conversión y gráficos de uso con un plan 100% gratuito (100.000 eventos mensuales).",
     guideTitle: "Guía de Conexión Rápida",
-    step1: "1. Crea tu cuenta gratuita en sentry.io y mixpanel.com.",
-    step2: "2. Obtén el Sentry DSN de tu proyecto y el Project Token de Mixpanel.",
-    step3: "3. Agrégalos en el panel de Configuración / Variables de Entorno del workspace.",
+    step1: "1. Crea tu cuenta gratuita en sentry.io.",
+    step2: "2. Obtén el Sentry DSN de tu proyecto.",
+    step3: "3. Agrégalo en el panel de Configuración / Variables de Entorno del workspace.",
     copied: "¡Copiado al portapapeles!",
     copyBtn: "Copiar variables recomendadas",
     refreshing: "Actualizando...",
@@ -131,18 +127,15 @@ const TRANSLATIONS = {
     zenAdvice: "Zen Guide",
     liveLogs: "LIVE TELEMETRY LOGS TERMINAL",
     logEmpty: "Waiting for request traffic... Draw a Tarot card or start a meditation to see live logs.",
-    integrations: "PROFESSIONAL GRADE OBSERVABILITY INTEGRATIONS (100% FREE)",
-    integrationDesc: "To permanently connect to advanced charts, alert alerts, and active monitoring, you can easily integrate these market-leading free tier providers. Follow the steps below:",
+    integrations: "PROFESSIONAL GRADE OBSERVABILITY INTEGRATION (100% FREE)",
+    integrationDesc: "To permanently connect to advanced error tracking and active monitoring, you can integrate Sentry's free tier. Follow the steps below:",
     sentryTitle: "Sentry (Error Tracking & Web Vitals)",
     sentryStatusActive: "Securely connected. Capturing exceptions and latencies.",
     sentryStatusInactive: "Not configured. Sentry is the industry standard for crash reporting with a 100% free plan (10,000 errors/month).",
-    mixpanelTitle: "Mixpanel (Traffic & Behavior Metrics)",
-    mixpanelStatusActive: "Connected. Emitting anonymous user behavior events.",
-    mixpanelStatusInactive: "Not configured. Mixpanel allows creating conversion funnels and retention graphs with a 100% free plan (100,000 events/month).",
     guideTitle: "Quick Connection Guide",
-    step1: "1. Create your free account on sentry.io and mixpanel.com.",
-    step2: "2. Fetch your Sentry DSN and Mixpanel Project Token.",
-    step3: "3. Save them in the Environment Variables / Secrets panel inside your app configurations.",
+    step1: "1. Create your free account on sentry.io.",
+    step2: "2. Fetch your Sentry DSN.",
+    step3: "3. Save it in the Environment Variables / Secrets panel inside your app configurations.",
     copied: "Copied to clipboard!",
     copyBtn: "Copy environment variables",
     refreshing: "Refreshing...",
@@ -173,18 +166,15 @@ const TRANSLATIONS = {
     zenAdvice: "Guia Zen",
     liveLogs: "TERMINAL DE REGISTROS EM TEMPO REAL (TELEMETRIA)",
     logEmpty: "Aguardando tráfego de requisições... Faça uma consulta de Tarot ou medite para ver logs ao vivo.",
-    integrations: "INTEGRAÇÕES PROFISSIONAIS DE OBSERVABILIDADE (100% GRÁTIS)",
-    integrationDesc: "Para conectar-se permanentemente a painéis avançados de métricas, alarmes e monitoramento contínuo, você pode configurar esses provedores gratuitos líderes de mercado. Siga o guia abaixo:",
+    integrations: "INTEGRAÇÃO PROFISSIONAL DE OBSERVABILIDADE (100% GRÁTIS)",
+    integrationDesc: "Para conectar-se permanentemente a painéis avançados de monitoramento de erros e desempenho contínuo, você pode configurar o Sentry gratuitamente. Siga o guia abaixo:",
     sentryTitle: "Sentry (Rastreamento de Erros e Web Vitals)",
     sentryStatusActive: "Conectado de forma segura. Capturando exceções e latências.",
     sentryStatusInactive: "Não configurado. Sentry é o padrão de mercado para monitorar travamentos com plano 100% gratuito (10.000 erros mensais).",
-    mixpanelTitle: "Mixpanel (Métricas de Uso e Tráfego)",
-    mixpanelStatusActive: "Conectado. Enviando eventos de comportamento anônimos.",
-    mixpanelStatusInactive: "Não configurado. Mixpanel permite criar funis de retenção e gráficos com um plano 100% gratuito (100.000 eventos mensais).",
     guideTitle: "Guia de Conexão Rápida",
-    step1: "1. Crie sua conta gratuita em sentry.io e mixpanel.com.",
-    step2: "2. Obtenha o Sentry DSN do projeto e o Project Token do Mixpanel.",
-    step3: "3. Adicione-os no painel de Configurações / Variáveis de Ambiente do workspace.",
+    step1: "1. Crie sua conta gratuita em sentry.io.",
+    step2: "2. Obtenha o Sentry DSN do projeto.",
+    step3: "3. Adicione-o no painel de Configurações / Variáveis de Ambiente do workspace.",
     copied: "Copiado para a área de transferência!",
     copyBtn: "Copiar variáveis recomendadas",
     refreshing: "Atualizando...",
@@ -215,18 +205,15 @@ const TRANSLATIONS = {
     zenAdvice: "Zen-Leitfaden",
     liveLogs: "LIVE-LOGS-TERMINAL (TELEMETRIE)",
     logEmpty: "Warten auf Anfragenverkehr... Mache eine Tarot-Legung oder starte eine Atemübung, um Live-Logs zu sehen.",
-    integrations: "PROFESSIONELLE OBSERVABILITY-INTEGRATIONEN (100% KOSTENLOS)",
-    integrationDesc: "Für eine dauerhafte Verbindung mit erweiterten Dashboards, Alarmen und kontinuierlicher Überwachung kannst du diese marktführenden kostenlosen Anbieter integrieren. Folge der Anleitung unten:",
+    integrations: "PROFESSIONELLE OBSERVABILITY-INTEGRATION (100% KOSTENLOS)",
+    integrationDesc: "Für eine dauerhafte Verbindung zur Fehlerüberwachung und kontinuierlichen Leistungsmessung kannst du Sentry kostenlos integrieren. Folge der Anleitung unten:",
     sentryTitle: "Sentry (Fehlerverfolgung & Web Vitals)",
     sentryStatusActive: "Sicher verbunden. Fehler und Latenzen werden erfasst.",
     sentryStatusInactive: "Nicht konfiguriert. Sentry ist der Industriestandard für Fehlerberichte mit einem 100% kostenlosen Tarif (10.000 Fehler/Monat).",
-    mixpanelTitle: "Mixpanel (Verkehrs- & Nutzungsmetriken)",
-    mixpanelStatusActive: "Verbunden. Sende anonyme Verhaltensdaten.",
-    mixpanelStatusInactive: "Nicht konfiguriert. Mixpanel ermöglicht Trichteranalysen und Nutzungsdiagramme mit einem 100% kostenlosen Tarif (100.000 Events/Monat).",
     guideTitle: "Schnellverbindungsanleitung",
-    step1: "1. Erstelle ein kostenloses Konto auf sentry.io und mixpanel.com.",
-    step2: "2. Finde deinen Sentry DSN und deinen Mixpanel Project Token.",
-    step3: "3. Speichere sie im Bereich für Umgebungsvariablen / Secrets deines Workspace.",
+    step1: "1. Erstelle ein kostenloses Konto auf sentry.io.",
+    step2: "2. Finde deinen Sentry DSN.",
+    step3: "3. Speichere ihn im Bereich für Umgebungsvariablen / Secrets deines Workspace.",
     copied: "In Zwischenablage kopiert!",
     copyBtn: "Empfohlene Variablen kopieren",
     refreshing: "Aktualisiere...",
@@ -257,18 +244,15 @@ const TRANSLATIONS = {
     zenAdvice: "Guide Zen",
     liveLogs: "TERMINAL DE JOURNAUX EN DIRECT (TÉLÉMÉTRIE)",
     logEmpty: "En attente de trafic... Faites un tirage de Tarot ou méditez pour voir les journaux en direct.",
-    integrations: "INTÉGRATIONS D'OBSERVABILITÉ PROFESSIONNELLES (100% GRATUIT)",
-    integrationDesc: "Pour vous connecter en permanence à des tableaux de bord avancés et des alertes, vous pouvez configurer ces fournisseurs gratuits :",
+    integrations: "INTÉGRATION D'OBSERVABILITÉ PROFESSIONNELLE (100% GRATUIT)",
+    integrationDesc: "Pour vous connecter en permanence au suivi des erreurs et à la surveillance des performances, vous pouvez configurer Sentry gratuitement :",
     sentryTitle: "Sentry (Suivi des Erreurs & Web Vitals)",
     sentryStatusActive: "Connecté en toute sécurité. Capture des exceptions et latences.",
     sentryStatusInactive: "Non configuré. Sentry offre un suivi des erreurs avec un forfait gratuit (10 000 erreurs/mois).",
-    mixpanelTitle: "Mixpanel (Métriques de Trafic & Usage)",
-    mixpanelStatusActive: "Connecté. Envoi d'événements d'usage anonymisés.",
-    mixpanelStatusInactive: "Non configuré. Mixpanel permet de créer des entonnoirs et graphiques gratuitement (100 000 événements/mois).",
     guideTitle: "Guide de Connexion Rapide",
-    step1: "1. Créez votre compte gratuit sur sentry.io et mixpanel.com.",
-    step2: "2. Récupérez votre Sentry DSN et votre Mixpanel Project Token.",
-    step3: "3. Ajoutez-les dans les variables d'environnement / secrets de votre espace.",
+    step1: "1. Créez votre compte gratuit sur sentry.io.",
+    step2: "2. Récupérez votre Sentry DSN.",
+    step3: "3. Ajoutez-le dans les variables d'environnement / secrets de votre espace.",
     copied: "Copié dans le presse-papiers !",
     copyBtn: "Copier les variables recommandées",
     refreshing: "Actualisation...",
@@ -300,17 +284,14 @@ const TRANSLATIONS = {
     liveLogs: "实时遥测日志终端",
     logEmpty: "等待请求流量……请进行一次塔罗占卜或冥想以查看实时日志。",
     integrations: "专业级可观测性集成（100% 免费）",
-    integrationDesc: "如需永久连接高级图表、告警与持续监控，您可以配置以下行业领先的免费服务商：",
+    integrationDesc: "如需永久连接错误追踪与持续性能监控，您可以免费配置 Sentry：",
     sentryTitle: "Sentry（错误追踪与 Web Vitals）",
     sentryStatusActive: "已安全连接，正在捕获异常与延迟数据。",
     sentryStatusInactive: "尚未配置。Sentry 提供免费版错误追踪（每月 10,000 次错误记录）。",
-    mixpanelTitle: "Mixpanel（流量与行为分析）",
-    mixpanelStatusActive: "已连接，正在发送匿名使用行为事件。",
-    mixpanelStatusInactive: "尚未配置。Mixpanel 提供免费版转化漏斗与留存图表（每月 100,000 次事件）。",
     guideTitle: "快速接入指南",
-    step1: "1. 在 sentry.io 和 mixpanel.com 注册免费账号。",
-    step2: "2. 获取项目的 Sentry DSN 与 Mixpanel Project Token。",
-    step3: "3. 将它们添加至工作区的环境变量 / Secrets 面板中。",
+    step1: "1. 在 sentry.io 注册免费账号。",
+    step2: "2. 获取项目的 Sentry DSN。",
+    step3: "3. 将其添加至工作区的环境变量 / Secrets 面板中。",
     copied: "已复制到剪贴板！",
     copyBtn: "复制推荐环境变量",
     refreshing: "正在刷新……",
@@ -368,7 +349,7 @@ export const MetricsTab: React.FC<MetricsTabProps> = ({ language }) => {
   }, [autoRefresh]);
 
   const handleCopyEnv = () => {
-    const textToCopy = `SENTRY_DSN=https://your-public-key@o0.ingest.sentry.io/your-project-id\nMIXPANEL_TOKEN=your-mixpanel-project-token`;
+    const textToCopy = `SENTRY_DSN=https://your-public-key@o0.ingest.sentry.io/your-project-id`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -642,7 +623,7 @@ export const MetricsTab: React.FC<MetricsTabProps> = ({ language }) => {
         </div>
       </div>
 
-      {/* Observability Integrations (Sentry & Mixpanel Setup) */}
+      {/* Observability Integrations (Sentry Setup) */}
       <div className="bg-slate-950/45 border border-slate-900 rounded-3xl p-6 sm:p-8 flex flex-col gap-6 shadow-xl">
         <div className="flex flex-col gap-1.5">
           <h3 className="text-sm font-bold text-slate-200 tracking-wider flex items-center gap-2">
@@ -652,7 +633,7 @@ export const MetricsTab: React.FC<MetricsTabProps> = ({ language }) => {
         </div>
 
         {/* Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {/* Sentry Integration */}
           <div className="bg-slate-950 border border-slate-900 hover:border-slate-850 p-5 rounded-3xl flex flex-col justify-between gap-5 transition-all">
             <div className="flex flex-col gap-3">
@@ -674,38 +655,6 @@ export const MetricsTab: React.FC<MetricsTabProps> = ({ language }) => {
 
             <div className="flex items-center gap-2 text-[10px] font-bold">
               {stats?.isSentryConfigured ? (
-                <span className="text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20 flex items-center gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Active
-                </span>
-              ) : (
-                <span className="text-slate-500 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">
-                  Ready to configure
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Mixpanel Integration */}
-          <div className="bg-slate-950 border border-slate-900 hover:border-slate-850 p-5 rounded-3xl flex flex-col justify-between gap-5 transition-all">
-            <div className="flex flex-col gap-3">
-              <div className="flex justify-between items-center">
-                <h4 className="text-xs font-bold text-slate-200 uppercase tracking-widest">{t.mixpanelTitle}</h4>
-                <a
-                  href="https://mixpanel.com/register/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[10px] font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
-                >
-                  mixpanel.com <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                {stats?.isMixpanelConfigured ? t.mixpanelStatusActive : t.mixpanelStatusInactive}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 text-[10px] font-bold">
-              {stats?.isMixpanelConfigured ? (
                 <span className="text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20 flex items-center gap-1.5">
                   <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Active
                 </span>

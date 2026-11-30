@@ -180,7 +180,6 @@ app.get("/api/observability/stats", (req, res) => {
     events: customEvents,
     logs: liveLogs,
     isSentryConfigured: !!process.env.SENTRY_DSN,
-    isMixpanelConfigured: !!process.env.MIXPANEL_TOKEN,
   });
 });
 // =============================================
@@ -526,6 +525,8 @@ function getProceduralZenAdvice(mood: string, stressLevel: number, language: str
   const isEn = language === "en";
   const isPt = language === "pt";
   const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
   const m = (mood || "neutral").toLowerCase();
   
   let title = "";
@@ -640,6 +641,76 @@ function getProceduralZenAdvice(mood: string, stressLevel: number, language: str
         "Schreibe drei einfache Dinge auf, für die du jetzt gerade dankbar bist."
       ];
     }
+  } else if (isFr) {
+    if (m === "ansioso" || m === "anxious" || m === "anxieux") {
+      title = "Apaiser le Fleuve Agité";
+      reflection = "Lorsque l'anxiété monte, elle ressemble à un fleuve après l'orage. Ne luttez pas contre les vagues ; faites plutôt un pas vers la rive. Vos pensées ne sont pas votre identité : ce sont des nuages qui traversent un ciel infini. Respirez dans l'instant présent.";
+      exerciseName = "Respiration d'Ancrage (4-4-8)";
+      exerciseDesc = "Inspirez profondément pendant 4 secondes en sentant la poitrine s'ouvrir. Retenez doucement l'air pendant 4 secondes. Expirez lentement pendant 8 secondes en relâchant la mâchoire et les épaules. Répétez 10 fois.";
+      mantra = "Je suis en sécurité, ancré(e) et pleinement présent(e) dans ce souffle.";
+      actions = [
+        "Savourez une tisane tiède loin de tout écran.",
+        "Marchez lentement pendant 5 minutes en ressentant chaque contact de vos pieds avec le sol.",
+        "Posez une main sur votre cœur, fermez les yeux et écoutez son rythme régulier."
+      ];
+    } else if (m === "tired" || m === "cansado" || m === "fatigué") {
+      title = "Restaurer la Lumière Vitale";
+      reflection = "La fatigue n'est pas un échec ; c'est l'invitation sacrée de votre corps à revenir à la source. Autorisez-vous à lâcher le besoin de produire ou de résoudre. Le véritable renouveau commence par un repos profond.";
+      exerciseName = "Balayage Corporel Régénérant";
+      exerciseDesc = "Allongez-vous ou asseyez-vous confortablement. Portez votre attention vers vos orteils et invitez-les à se détendre. Faites monter lentement cette présence bienveillante le long des jambes, du ventre, de la poitrine, des épaules et de la tête.";
+      mantra = "Ma valeur ne dépend pas de ce que j'accomplis. Je m'autorise à me reposer.";
+      actions = [
+        "Allongez-vous dans la pénombre pendant 10 minutes en laissant vos pensées dériver sans effort.",
+        "Rafraîchissez votre visage à l'eau fraîche en inspirant cette sensation vivifiante.",
+        "Étirez doucement les bras vers le ciel et respirez un air neuf."
+      ];
+    } else {
+      title = "L'Instant Présent est le Chemin";
+      reflection = "Chaque instant est une porte ouverte vers la paix. Vous n'avez pas besoin de chercher l'éveil dans un temple lointain : il est ici, dans le doux soulèvement de votre poitrine. Le passé est souvenir ; le futur est projection. Seul cet instant est réel.";
+      exerciseName = "Méditation du Centre Somatique";
+      exerciseDesc = "Asseyez-vous le dos droit mais détendu. Fermez les yeux et observez la fraîcheur de l'air qui entre par les narines et la tiédeur de l'air qui en ressort. Accueillez le silence entre chaque souffle.";
+      mantra = "Ici et maintenant, tout est exactement tel qu'il doit être.";
+      actions = [
+        "Rangez trois objets autour de vous pour apaiser votre champ visuel.",
+        "Prenez trois respirations conscientes avant de répondre à votre prochain message.",
+        "Notez trois choses simples pour lesquelles vous ressentez de la gratitude."
+      ];
+    }
+  } else if (isZh) {
+    if (m === "ansioso" || m === "anxious" || m === "焦虑") {
+      title = "平息奔涌的心河";
+      reflection = "当焦虑升起时，它就像暴雨后的河水。不要与浪涛对抗，而是退一步来到岸边。你的念头并非真正的你，它们只是飘过无垠天空的云朵。将呼吸带回此时此刻。";
+      exerciseName = "锚定呼吸法 (4-4-8)";
+      exerciseDesc = "深吸气 4 秒，感受胸腔扩张；轻柔屏息 4 秒；缓慢呼气 8 秒，彻底放松下颌与双肩的紧绷。重复 10 个循环，让神经系统回归安稳。";
+      mantra = "在此刻的呼吸中，我是安全、扎根且清醒临在的。";
+      actions = [
+        "远离所有屏幕，安静地喝一杯温热的花草茶。",
+        "慢走 5 分钟，全神贯注感受双脚踏在大地上的触感。",
+        "将一只手放在胸口，闭上眼睛，感受心脏沉稳的跳动。"
+      ];
+    } else if (m === "tired" || m === "cansado" || m === "疲惫") {
+      title = "恢复内在的生命之光";
+      reflection = "疲惫不是失败，而是身体发出的神圣邀请，提醒你回到生命的源头。允许自己放下必须完成、产出或解决问题的执念。真正的滋养始于彻底的休息。";
+      exerciseName = "身心复苏扫描";
+      exerciseDesc = "舒适地躺下或坐好。将觉察力带到脚趾，邀请它们彻底放松。随后将这份温暖而慈悲的觉察缓缓向上移动，经过双腿、腹部、胸口、双肩直至头顶。";
+      mantra = "我的价值不由忙碌定义，我允许自己安心休息。";
+      actions = [
+        "在安静昏暗的环境中闭目休息 10 分钟，任由思绪自然飘过。",
+        "用清凉的水轻拍脸庞，深呼吸感受清爽的能量。",
+        "走到窗边或户外，向天空舒展双臂，吸入新鲜空气。"
+      ];
+    } else {
+      title = "当下即道";
+      reflection = "每一个瞬间都是通往宁静的敞开之门。你无需去遥远的寺庙寻找觉醒；它就在这里，就在你胸口温柔的起伏之中。过去是记忆，未来是想象，唯有当下真实存在。";
+      exerciseName = "身心归中冥想";
+      exerciseDesc = "挺直脊背但保持肩颈放松，轻闭双眼，专注感受空气进入鼻腔时的微凉与呼出时的温热，静静观察每一次呼吸之间的寂静空间。";
+      mantra = "此时此地，一切皆处于恰如其分的平衡之中。";
+      actions = [
+        "整理身边三件物品，清理视觉杂念。",
+        "在回复下一条消息之前，先做三次深长的有意识呼吸。",
+        "在心中默念三件此刻让你感到感恩的小事。"
+      ];
+    }
   } else {
     if (m === "ansioso" || m === "anxious") {
       title = "Calmando el Río Revuelto";
@@ -694,19 +765,38 @@ function getProceduralZenAdvice(mood: string, stressLevel: number, language: str
 function getProceduralTarot(question: string, type: string, drawnCards: any[], language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   const interpretations = drawnCards.map((card, idx) => {
     let posName = "";
     if (type === "1-card") {
-      posName = isEn ? "Core Guidance" : isPt ? "Orientação Central" : "Guía Central";
+      posName = isEn ? "Core Guidance" : isPt ? "Orientação Central" : isDe ? "Zentrale Führung" : isFr ? "Guidance Centrale" : isZh ? "核心指引" : "Guía Central";
     } else if (type === "3-card") {
-      const positions = isEn ? ["Past", "Present", "Future"] : isPt ? ["Passado", "Presente", "Futuro"] : ["Pasado", "Presente", "Futuro"];
+      const positions = isEn
+        ? ["Past", "Present", "Future"]
+        : isPt
+        ? ["Passado", "Presente", "Futuro"]
+        : isDe
+        ? ["Vergangenheit", "Gegenwart", "Zukunft"]
+        : isFr
+        ? ["Passé", "Présent", "Futur"]
+        : isZh
+        ? ["过去", "现在", "未来"]
+        : ["Pasado", "Presente", "Futuro"];
       posName = positions[idx] || "Aspect";
     } else {
-      const positions = isEn 
-        ? ["Socio-emotional Context", "Current Challenge", "Subconscious Anchor", "Practical Tool", "Spiritual Outcome"] 
-        : isPt 
-        ? ["Contexto Sócio-emocional", "Desafio Atual", "Âncora Subconsciente", "Ferramenta Prática", "Resultado Espiritual"] 
+      const positions = isEn
+        ? ["Socio-emotional Context", "Current Challenge", "Subconscious Anchor", "Practical Tool", "Spiritual Outcome"]
+        : isPt
+        ? ["Contexto Sócio-emocional", "Desafio Atual", "Âncora Subconsciente", "Ferramenta Prática", "Resultado Espiritual"]
+        : isDe
+        ? ["Emotionaler Kontext", "Aktuelle Herausforderung", "Unterbewusster Anker", "Praktisches Werkzeug", "Spirituelles Ergebnis"]
+        : isFr
+        ? ["Contexte Émotionnel", "Défi Actuel", "Ancrage Subconscient", "Outil Pratique", "Résultat Spirituel"]
+        : isZh
+        ? ["情感背景", "当前挑战", "潜意识锚点", "实用工具", "灵性结果"]
         : ["Contexto Socio-emocional", "Desafío Actual", "Anclaje Subconsciente", "Herramienta Práctica", "Resultado Espiritual"];
       posName = positions[idx] || "Aspect";
     }
@@ -716,6 +806,12 @@ function getProceduralTarot(question: string, type: string, drawnCards: any[], l
       meaning = `The card ${card.name} in its ${card.isReversed ? "reversed" : "upright"} position represents a powerful mirror for your query "${question}". It suggests that you need to examine the flow of energy in this area. ${card.isReversed ? "The block here is internal; seek answers within." : "The energies are manifesting externally; move forward with confidence."}`;
     } else if (isPt) {
       meaning = `A carta ${card.name} na sua posição ${card.isReversed ? "invertida" : "direta"} representa um espelho poderoso para a sua pergunta "${question}". Sugere a necessidade de examinar o fluxo de energia nesta área. ${card.isReversed ? "O bloqueio aqui é interno; procure respostas no seu interior." : "As energias estão se manifestando externamente; siga em frente com confiança."}`;
+    } else if (isDe) {
+      meaning = `Die Karte ${card.name} in ihrer ${card.isReversed ? "umgekehrten" : "aufrechten"} Position spiegelt deine Frage "${question}" tief wider. Sie lädt dich ein, den Energiefluss in diesem Bereich achtsam zu betrachten. ${card.isReversed ? "Die Blockade liegt im Inneren; suche die Antwort in der Stille." : "Die Energien entfalten sich nach außen; schreite mit Vertrauen voran."}`;
+    } else if (isFr) {
+      meaning = `La carte ${card.name} en position ${card.isReversed ? "renversée" : "droite"} offre un miroir précieux à votre question « ${question} ». Elle vous invite à observer la circulation de l'énergie dans ce domaine. ${card.isReversed ? "Le blocage est intérieur ; cherchez la réponse dans le calme." : "Les énergies se manifestent positivement ; avancez avec confiance."}`;
+    } else if (isZh) {
+      meaning = `牌面「${card.name}」（${card.isReversed ? "逆位" : "正位"}）为您的问题「${question}」映照出一面清晰的镜子，提示您审视此领域的能量流动。${card.isReversed ? "当前的阻碍来自内在，请在静心中寻找答案。" : "能量正在向外显化，请怀着信心稳步前行。"}`;
     } else {
       meaning = `La carta ${card.name} en su posición ${card.isReversed ? "invertida" : "derecha"} representa un espejo poderoso para tu consulta "${question}". Sugiere la necesidad de examinar el flujo de energía en este aspecto. ${card.isReversed ? "El bloqueo aquí es de origen interno; busca las respuestas en tu interior." : "Las energías se están manifestando externamente; avanza con plena confianza."}`;
     }
@@ -737,6 +833,15 @@ function getProceduralTarot(question: string, type: string, drawnCards: any[], l
   } else if (isPt) {
     summary = `O seu sorteio de tarot oferece uma perspetiva profundamente espiritual sobre o seu caminho. Ao centrar a sua consciência nestes arquétipos, é convidado a ver o seu desafio não como uma barreira, mas como um catalisador para a evolução.`;
     advice = `Alinhe as suas ações com a sua verdade interior. Confie no ritmo da sua vida e evite forçar resultados externos.`;
+  } else if (isDe) {
+    summary = `Deine Tarot-Legung eröffnet eine tiefgehende spirituelle Perspektive auf deinen aktuellen Weg. Indem du dein Bewusstsein auf diese Archetypen richtest, erkennst du Herausforderungen als Katalysatoren für dein Wachstum.`;
+    advice = `Bringe deine Handlungen mit deiner inneren Wahrheit in Einklang und vertraue dem natürlichen Rhythmus deines Lebens.`;
+  } else if (isFr) {
+    summary = `Votre tirage de tarot révèle une perspective profondément spirituelle sur votre chemin actuel. En méditant sur ces archétypes, vous êtes invité(e) à voir chaque défi non comme un obstacle, mais comme un catalyseur d'évolution.`;
+    advice = `Alignez vos actions avec votre vérité intérieure. Faites confiance au rythme naturel de votre vie sans forcer les résultats.`;
+  } else if (isZh) {
+    summary = `此次塔罗牌阵为您当前的道路提供了深邃的灵性视角。将觉察集中于这些原型象征，您将看见眼前的挑战并非障碍，而是推动灵魂成长的催化剂。`;
+    advice = `让行动与内在真实保持一致，信任生命的自然节律，无需强求外在结果。`;
   } else {
     summary = `Tu tirada de tarot ofrece una perspectiva profundamente espiritual sobre tu camino actual. Al centrar tu conciencia en estos arquetipos, se te invita a contemplar tus desafíos no como barreras, sino como catalizadores sagrados para tu evolución personal.`;
     advice = `Alinea tus acciones con tu verdad más interna. Confía plenamente en el ritmo natural de tu vida y evita forzar resultados externos en este momento.`;
@@ -753,13 +858,26 @@ function getProceduralTarot(question: string, type: string, drawnCards: any[], l
 function getProceduralRunes(question: string, type: string, drawnRunesList: any[], language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   const interpretations = drawnRunesList.map((rune, idx) => {
     let pos = "";
     if (type === "1-rune") {
-      pos = isEn ? "Active Guidance" : isPt ? "Guia Ativo" : "Guía Activa";
+      pos = isEn ? "Active Guidance" : isPt ? "Guia Ativo" : isDe ? "Aktive Führung" : isFr ? "Guidance Active" : isZh ? "当前指引" : "Guía Activa";
     } else {
-      const positions = isEn ? ["Origin / Root", "Current Challenge", "Future Potential"] : isPt ? ["Origem / Raiz", "Desafio Atual", "Potencial Futuro"] : ["Origen / Raíz", "Desafío Actual", "Potencial Futuro"];
+      const positions = isEn
+        ? ["Origin / Root", "Current Challenge", "Future Potential"]
+        : isPt
+        ? ["Origem / Raiz", "Desafio Atual", "Potencial Futuro"]
+        : isDe
+        ? ["Ursprung / Wurzel", "Aktuelle Herausforderung", "Zukunftspotenzial"]
+        : isFr
+        ? ["Origine / Racine", "Défi Actuel", "Potentiel Futur"]
+        : isZh
+        ? ["起源 / 根基", "当前挑战", "未来潜能"]
+        : ["Origen / Raíz", "Desafío Actual", "Potencial Futuro"];
       pos = positions[idx] || "Aspect";
     }
 
@@ -768,6 +886,12 @@ function getProceduralRunes(question: string, type: string, drawnRunesList: any[
       meaning = `The rune ${rune.name} (${rune.symbol}) ${rune.isReversed ? "reversed" : "upright"} speaks of ${rune.meaning.toLowerCase()} in relation to "${question}". It indicates a force of nature operating in your sphere. ${rune.isReversed ? "Observe where you are leaking energy and pull back." : "The winds of change are behind you; plant seeds of action now."}`;
     } else if (isPt) {
       meaning = `A runa ${rune.name} (${rune.symbol}) na posição ${rune.isReversed ? "invertida" : "direta"} fala sobre ${rune.meaning.toLowerCase()} em relação a "${question}". Indica uma força da natureza operando em sua esfera. ${rune.isReversed ? "Observe onde você está perdendo energia e recolha-se." : "Os ventos da mudança estão a seu favor; plante as sementes da ação agora."}`;
+    } else if (isDe) {
+      meaning = `Die Rune ${rune.name} (${rune.symbol}) in ${rune.isReversed ? "umgekehrter" : "aufrechter"} Position spricht zu deiner Frage "${question}". Sie zeigt eine Urkraft in deinem Lebensfeld an. ${rune.isReversed ? "Achte darauf, wo du Energie verlierst, und sammle deine Kräfte." : "Die Winde des Wandels unterstützen dich; säe jetzt bewusste Handlungen."}`;
+    } else if (isFr) {
+      meaning = `La rune ${rune.name} (${rune.symbol}) en position ${rune.isReversed ? "renversée" : "droite"} éclaire votre question « ${question} ». Elle révèle une force primordiale à l'œuvre dans votre vie. ${rune.isReversed ? "Observez où votre énergie se disperse et recentrez-vous." : "Les vents du changement vous soutiennent ; semez vos intentions dès maintenant."}`;
+    } else if (isZh) {
+      meaning = `符文 ${rune.name}（${rune.symbol}，${rune.isReversed ? "逆位" : "正位"}）针对您的问题「${question}」揭示了内在的自然力量。${rune.isReversed ? "请留意能量消耗之处，适时收回心神、休养生息。" : "转变之风正在为您助力，现在正是播下行动种子的好时机。"}`;
     } else {
       meaning = `La runa ${rune.name} (${rune.symbol}) en su posición ${rune.isReversed ? "invertida" : "derecha"} nos habla de ${rune.meaning.toLowerCase()} con respecto a tu consulta "${question}". Esto señala una fuerza cósmica primordial activa en tu vida. ${rune.isReversed ? "Observa dónde estás perdiendo energía vital y opta por replegarte temporalmente." : "Los vientos del destino soplan a tu favor; es momento de sembrar intenciones claras."}`;
     }
@@ -786,13 +910,22 @@ function getProceduralRunes(question: string, type: string, drawnRunesList: any[
 
   if (isEn) {
     summary = `The wisdom of Odin and the ancient Norns reveals a pathway of self-mastery. The runes drawn suggest a cycle of growth that requires patience, respect for natural timing, and inner courage.`;
-    advice = `\"Fear not the storm, for the roots of Yggdrasil run deeper than any gale.\" Stand strong and rely on your ancestral strength.`;
+    advice = `"Fear not the storm, for the roots of Yggdrasil run deeper than any gale." Stand strong and rely on your ancestral strength.`;
   } else if (isPt) {
     summary = `A sabedoria de Odin e das antigas Nornas revela um caminho de autodomínio. As runas sorteadas sugerem um ciclo de crescimento que exige paciência, respeito pelos tempos naturais e coragem interior.`;
-    advice = `\"Não temas a tempestade, pois as raízes de Yggdrasil são mais profundas do que qualquer vendaval.\" Mantenha-se firme e confie na sua força ancestral.`;
+    advice = `"Não temas a tempestade, pois as raízes de Yggdrasil são mais profundas do que qualquer vendaval." Mantenha-se firme e confie na sua força ancestral.`;
+  } else if (isDe) {
+    summary = `Die Weisheit Odins und der Nornen offenbart einen Weg der Selbstmeisterschaft. Die gezogenen Runen deuten auf einen Reifeprozess hin, der Geduld, Vertrauen in den natürlichen Rhythmus und innere Standhaftigkeit erfordert.`;
+    advice = `"Fürchte den Sturm nicht, denn die Wurzeln von Yggdrasil reichen tiefer als jeder Orkan." Bleibe in deiner Mitte verwurzelt.`;
+  } else if (isFr) {
+    summary = `La sagesse d'Odin et des Nornes révèle un chemin de maîtrise intérieure. Les runes tirées annoncent un cycle de croissance demandant patience, respect du rythme naturel et courage tranquille.`;
+    advice = `« Ne crains pas la tempête, car les racines d'Yggdrasil s'enfoncent plus profondément que tout ouragan. » Restez ancré(e) dans votre force intérieure.`;
+  } else if (isZh) {
+    summary = `北欧神谕与命运三女神的智慧为您指明了一条自我修持之路。所抽取的符文预示着一个需要耐心、顺应自然节律与内在勇气的成长周期。`;
+    advice = `“无惧风暴，因世界之树的根系比任何狂风都更加深远。”请稳固内在中心，信任自身的韧性。`;
   } else {
     summary = `La sabiduría rúnica de Odín y las hilanderas del destino (Nornas) revela un camino de templanza y soberanía personal. Las runas extraídas sugieren un ciclo de maduración que requiere paciencia y sincronía con los ritmos naturales.`;
-    advice = `\"No temas a la tormenta, pues las raíces de Yggdrasil se hunden con más fuerza que cualquier vendaval.\" Mantente firme en tu centro y confía en tu resiliencia natural.`;
+    advice = `"No temas a la tormenta, pues las raíces de Yggdrasil se hunden con más fuerza que cualquier vendaval." Mantente firme en tu centro y confía en tu resiliencia natural.`;
   }
 
   return {
@@ -806,6 +939,9 @@ function getProceduralRunes(question: string, type: string, drawnRunesList: any[
 function getProceduralNumerology(fullName: string, birthDate: string, scores: any, language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   let introduction = "";
   let lifePathInterpretation = "";
@@ -828,6 +964,27 @@ function getProceduralNumerology(fullName: string, birthDate: string, scores: an
     soulUrgeInterpretation = `O seu Número de Desejo da Alma ${scores.soulUrge} revela o anseio silencioso do seu coração. Esta frequência guia as suas aspirações mais íntimas, mostrando o que você realmente necessita para se sentir espiritualmente pleno.`;
     personalityInterpretation = `O seu Número de Personalidade ${scores.personality} funciona como o seu filtro social ou máscara externa. Governa como os outros o percebem e ajuda-o a proteger o seu núcleo íntimo.`;
     cosmicAdvice = `Foque em alinhar os seus hábitos diários com a sua vibração de Caminho de Vida (${scores.lifePath}). Evite pressas; confie que você está exatamente onde a sua alma precisa estar para evoluir.`;
+  } else if (isDe) {
+    introduction = `Willkommen, ${fullName}. Der kosmische Klang deines Namens trägt einzigartige Frequenzen, die mit den Zahlen deines Geburtsdatums (${birthDate}) harmonieren.`;
+    lifePathInterpretation = `Deine Lebenszahl ist ${scores.lifePath}. Sie bildet deine zentrale spirituelle Koordinate und weist auf einen Weg der Authentizität, des Lernens und der Selbstentfaltung hin.`;
+    expressionInterpretation = `Deine Ausdruckszahl ${scores.expression} spiegelt deine natürlichen Talente und Fähigkeiten wider – wie du Ideen ordnest und deine Visionen in der Welt umsetzt.`;
+    soulUrgeInterpretation = `Deine Seelenzahl ${scores.soulUrge} offenbart die tiefste Sehnsucht deines Herzens und zeigt, was dich innerlich wahrhaft nährt.`;
+    personalityInterpretation = `Deine Persönlichkeitszahl ${scores.personality} beschreibt deine äußere Ausstrahlung und wie du im ersten Kontakt auf andere wirkst.`;
+    cosmicAdvice = `Richte deine täglichen Gewohnheiten auf die Schwingung deiner Lebenszahl (${scores.lifePath}) aus und vertraue dem richtigen Timing deines Wachstums.`;
+  } else if (isFr) {
+    introduction = `Bienvenue, ${fullName}. La vibration de votre nom porte des fréquences uniques qui s'harmonisent avec votre date de naissance : ${birthDate}.`;
+    lifePathInterpretation = `Votre Chemin de Vie est le nombre ${scores.lifePath}. C'est votre boussole spirituelle principale, orientée vers l'authenticité, l'apprentissage et la réalisation intérieure.`;
+    expressionInterpretation = `Votre Nombre d'Expression (${scores.expression}) révèle vos talents naturels et votre façon de concrétiser vos projets dans le monde.`;
+    soulUrgeInterpretation = `Votre Nombre de l'Âme (${scores.soulUrge}) dévoile le désir profond de votre cœur et ce qui nourrit véritablement votre esprit.`;
+    personalityInterpretation = `Votre Nombre de Personnalité (${scores.personality}) reflète votre rayonnement extérieur et la manière dont les autres vous perçoivent au premier abord.`;
+    cosmicAdvice = `Harmonisez vos habitudes quotidiennes avec la fréquence de votre Chemin de Vie (${scores.lifePath}). Avancez sans précipitation : chaque étape arrive au moment juste.`;
+  } else if (isZh) {
+    introduction = `欢迎您，${fullName}。您姓名中蕴含的宇宙声频携带着独特振动，并与您的出生日期（${birthDate}）相互共振。`;
+    lifePathInterpretation = `您的生命灵数为 ${scores.lifePath}。这是您最核心的灵性坐标，象征着一条以真诚、学习与自我觉醒为主轴的人生旅途。`;
+    expressionInterpretation = `您的天赋表达数为 ${scores.expression}，代表您与生俱来的才能以及将理想付诸现实的行动力。`;
+    soulUrgeInterpretation = `您的灵魂渴望数为 ${scores.soulUrge}，揭示了您内心深处最真实的向往，以及真正能够滋养您心灵的力量。`;
+    personalityInterpretation = `您的人格外在数为 ${scores.personality}，如同一层温和的滤镜，体现了他人初次接触您时感受到的气质与风采。`;
+    cosmicAdvice = `请让日常节奏与您的生命灵数（${scores.lifePath}）同频共振。不必急躁，相信生命中的每一步都正处于最恰当的时机。`;
   } else {
     introduction = `Te damos la bienvenida, ${fullName}. La vibración cósmica de tu nombre resuena con un propósito definido, entrelazándose con la fecha sagrada de tu nacimiento: ${birthDate}.`;
     lifePathInterpretation = `Tu Sendero de Vida es el número ${scores.lifePath}. Esta es tu coordenada espiritual más importante, señalando una misión enfocada en el crecimiento, el aprendizaje y la manifestación de tu autenticidad. Tu alma ha elegido este camino para dominar sus aprendizajes.`;
@@ -851,6 +1008,9 @@ function getProceduralNumerology(fullName: string, birthDate: string, scores: an
 function getProceduralTreeOfLife(birthDate: string, focusArea: string, activeSefirah: any, language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   let alignmentExplanation = "";
   let sefirotMap: any[] = [];
@@ -911,6 +1071,78 @@ function getProceduralTreeOfLife(birthDate: string, focusArea: string, activeSef
     };
 
     blessing = `Que a luz infinita do Ein Sof ilumine o seu caminho e traga paz à sua alma.`;
+  } else if (isDe) {
+    alignmentExplanation = `Dein Geburtsdatum schwingt im Einklang mit ${activeSefirah.name} (${activeSefirah.archetype}). In deinem Fokusbereich „${focusArea}“ wirkt diese Kraft als Tor zu innerem Wachstum und Klarheit.`;
+    sefirotMap = [
+      {
+        sefirah: activeSefirah.name,
+        strength: `Diese Sephira schenkt dir einen starken Anker aus innerem Licht für ${focusArea}.`,
+        shadow: "Achte darauf, nicht in Starrheit oder übermäßige Kontrolle zu verfallen; wähle den Weg der Mitte."
+      },
+      {
+        sefirah: "Tiferet",
+        strength: "Wirkt als harmonisierendes Herzzentrum zwischen Denken und Handeln.",
+        shadow: "Trage nicht die emotionale Last anderer auf Kosten deines eigenen Friedens."
+      },
+      {
+        sefirah: "Yesod",
+        strength: "Verbindet deine tieferen Wünsche mit konkreten täglichen Absichten.",
+        shadow: "Verliere dich nicht in bloßen Tagträumen; verankere deine Visionen im Alltag."
+      }
+    ];
+    kabbalisticMeditation = {
+      title: `Die Ausrichtung auf ${activeSefirah.name}`,
+      practice: `1. Sitze in stiller Präsenz und stelle dir eine leuchtende Lichtsäule über deinem Scheitel vor.\n2. Lass dieses Licht herabströmen und die Sphäre von ${activeSefirah.name} in deinem Inneren erhellen.\n3. Atme tief ein und verweile im stillen Frieden.\n4. Spüre, wie sich das Thema „${focusArea}“ in Harmonie ordnet.`
+    };
+    blessing = "Möge das unendliche Licht des Ein Sof deinen Weg erleuchten und deiner Seele Frieden schenken.";
+  } else if (isFr) {
+    alignmentExplanation = `Votre date de naissance s'aligne harmonieusement avec la Séphirah ${activeSefirah.name} (${activeSefirah.archetype}). Dans votre domaine prioritaire « ${focusArea} », cette énergie ouvre un portail de clarté et de maîtrise intérieure.`;
+    sefirotMap = [
+      {
+        sefirah: activeSefirah.name,
+        strength: `Cette Séphirah vous offre un ancrage lumineux pour traverser les enjeux liés à ${focusArea} avec sérénité.`,
+        shadow: "Veillez à ne pas laisser cette énergie glisser vers la rigidité ou le besoin excessif de contrôle ; cherchez la voie du milieu."
+      },
+      {
+        sefirah: "Tiferet",
+        strength: "Agit comme le cœur équilibrant de votre arbre, unifiant pensées et actions.",
+        shadow: "Évitez de porter les tensions émotionnelles d'autrui au détriment de votre propre paix."
+      },
+      {
+        sefirah: "Yesod",
+        strength: "Relie vos élans subconscients à des intentions concrètes dans votre vie quotidienne.",
+        shadow: "Ne restez pas dans la rêverie ; ancrez vos inspirations par des gestes simples."
+      }
+    ];
+    kabbalisticMeditation = {
+      title: `L'Alignement de ${activeSefirah.name}`,
+      practice: `1. Asseyez-vous en silence et visualisez un pilier de lumière blanche au-dessus de votre couronne.\n2. Laissez cette clarté descendre et illuminer la sphère de ${activeSefirah.name} en votre centre.\n3. Respirez posément en cultivant une paix profonde.\n4. Ressentez l'énergie de « ${focusArea} » s'harmoniser pleinement.`
+    };
+    blessing = "Que la lumière infinie de l'Ein Sof éclaire chacun de vos pas et comble votre âme de paix.";
+  } else if (isZh) {
+    alignmentExplanation = `您的出生日期与卡巴拉生命之树中的 ${activeSefirah.name}（${activeSefirah.archetype}）能量高度共振。在您关注的「${focusArea}」领域，这股力量将成为开启扩张与内在觉悟的门户。`;
+    sefirotMap = [
+      {
+        sefirah: activeSefirah.name,
+        strength: `此质点为您在「${focusArea}」方面提供稳固的内在光锚，助您以清明与韧性应对挑战。`,
+        shadow: "请留意其失衡面：避免陷入思维僵化或过度控制，寻求中道平衡。"
+      },
+      {
+        sefirah: "Tiferet（美）",
+        strength: "作为您内在心轮的平衡中心，协调理性思考与实际行动。",
+        shadow: "避免为了他人而背负过多情绪负担，守卫自身内在的安宁。"
+      },
+      {
+        sefirah: "Yesod（基础）",
+        strength: "连接潜意识的渴望与现实生活中的清醒意图。",
+        shadow: "不要停留在空想之中，用切实的小步行动将灵感落地。"
+      }
+    ];
+    kabbalisticMeditation = {
+      title: `${activeSefirah.name} 的冥想校频`,
+      practice: `1. 安坐于宁静之中，观想头顶上方升起一道纯净璀璨的白色光柱。\n2. 感受这道光芒缓缓流下，点亮您能量场中的 ${activeSefirah.name} 光球。\n3. 保持深沉均匀的呼吸，在心轮中守住平和的频率。\n4. 静心感受「${focusArea}」相关的课题回归圆满与和谐。`
+    };
+    blessing = "愿无限之光（Ein Sof）照亮您的道路，将深沉的宁静赐予您的灵魂。";
   } else {
     alignmentExplanation = `Tu fecha de nacimiento se alinea armoniosamente con la Sefirá de ${activeSefirah.name} (${activeSefirah.archetype}), la cual rige: "${activeSefirah.value}". En tu enfoque prioritario de "${focusArea}", esta energía actúa como un portal de conciencia activa para tu evolución.`;
     
@@ -949,9 +1181,180 @@ function getProceduralTreeOfLife(birthDate: string, focusArea: string, activeSef
   };
 }
 
-function getProceduralAffirmations(mood: string, stressLevel: string) {
+function getProceduralAffirmations(mood: string, stressLevel: string, language: string = "es") {
   const m = (mood || "neutral").toLowerCase();
-  
+  const l = (language || "es").toLowerCase();
+
+  if (l === "en") {
+    let theme = "Letting Go & Trust";
+    let affirmations = [
+      "I breathe deeply and release tension stored in my body.",
+      "I trust the natural flow of life and embrace inner stillness.",
+      "I am the calm sky through which passing storms drift.",
+      "My mind grows quieter with every conscious breath.",
+      "Today I walk lightly with a grateful, open heart."
+    ];
+    let notificationText = "Pause for 10 seconds. Breathe, feel your body, and smile at this present moment. 🌸";
+    if (m === "ansioso" || m === "anxious") {
+      theme = "Anchored in the Present";
+      affirmations = [
+        "I inhale peace and exhale tomorrow's worries.",
+        "I am safe here and now; calm lives within me.",
+        "My thoughts are passing clouds; I am the vast sky.",
+        "Breath by breath, I choose serenity and clarity.",
+        "I trust my resilience to meet uncertainty with grace."
+      ];
+      notificationText = "Take a deep breath right now. Returning to yourself is coming home. ✨";
+    } else if (m === "cansado" || m === "tired") {
+      theme = "Rest & Self-Compassion";
+      affirmations = [
+        "My body is wise and I honor its call to rest.",
+        "I release the rush of the world and restore my energy.",
+        "Stillness is never wasted time; it nourishes tomorrow's clarity.",
+        "I treat myself with gentleness, love, and patience.",
+        "I thank myself for today's efforts and allow deep rest."
+      ];
+      notificationText = "Soften your shoulders, unclench your jaw, and give yourself a gentle pause. 🌙";
+    }
+    return { theme, affirmations, notificationText, isFallback: true };
+  }
+
+  if (l === "pt") {
+    let theme = "Soltar e Confiar";
+    let affirmations = [
+      "Respiro fundo e escolho liberar as tensões acumuladas no meu corpo.",
+      "Aceito o fluir da vida e confio que tudo acontece para o meu bem maior.",
+      "Sou o espaço de calma por onde passam as tempestades.",
+      "Minha mente silencia a cada ciclo de respiração consciente.",
+      "Hoje escolho caminhar com passos leves e coração grato."
+    ];
+    let notificationText = "Faça uma pausa de 10 segundos. Respire, sinta seu corpo e sorria para o agora. 🌸";
+    if (m === "ansioso" || m === "anxious") {
+      theme = "Ancoragem no Presente";
+      affirmations = [
+        "Inalo paz, exalo toda preocupação do amanhã.",
+        "Estou seguro aqui e agora; a calma habita em mim.",
+        "Meus pensamentos são nuvens passageiras; eu sou o céu imenso.",
+        "Respiração a respiração, escolho a minha tranquilidade.",
+        "Confio na minha capacidade de atravessar incertezas com serenidade."
+      ];
+      notificationText = "Respire fundo agora mesmo. Tudo está bem neste instante sagrado. ✨";
+    } else if (m === "cansado" || m === "tired") {
+      theme = "Descanso e Autocompaixão";
+      affirmations = [
+        "Meu corpo é sábio e eu honro seu chamado ao descanso.",
+        "Solto a pressa do mundo e permito-me renovar minha energia vital.",
+        "A quietude nutre minha clareza para o amanhã.",
+        "Trato-me com suavidade, amor e paciência a cada passo.",
+        "Agradeço pelo esforço de hoje e me permito descansar em paz."
+      ];
+      notificationText = "Relaxe os ombros e o maxilar. Permita-se uma pausa gentil agora. 🌙";
+    }
+    return { theme, affirmations, notificationText, isFallback: true };
+  }
+
+  if (l === "de") {
+    let theme = "Loslassen & Vertrauen";
+    let affirmations = [
+      "Ich atme tief ein und lasse alle Anspannung in meinem Körper los.",
+      "Ich vertraue dem Fluss des Lebens und finde Ruhe im Jetzt.",
+      "Ich bin der stille Himmel, durch den die Wolken ziehen.",
+      "Mit jedem bewussten Atemzug wird mein Geist ruhiger.",
+      "Heute gehe ich mit leichtem Schritt und dankbarem Herzen."
+    ];
+    let notificationText = "Halte 10 Sekunden inne. Atme tief durch und spüre die Stille in dir. 🌸";
+    if (m === "ansioso" || m === "anxious" || m === "ängstlich") {
+      theme = "Anker im Jetzt";
+      affirmations = [
+        "Ich atme Frieden ein und Sorgen über das Morgen aus.",
+        "Hier und jetzt bin ich sicher und geerdet.",
+        "Gedanken ziehen wie Wolken vorbei; ich bleibe in meiner Mitte.",
+        "Atemzug für Atemzug wähle ich Gelassenheit.",
+        "Ich vertraue meiner inneren Kraft in jeder Situation."
+      ];
+      notificationText = "Nimm jetzt einen tiefen Atemzug. In diesem Moment ist alles gut. ✨";
+    } else if (m === "cansado" || m === "tired" || m === "müde") {
+      theme = "Ruhe & Selbstmitgefühl";
+      affirmations = [
+        "Mein Körper ist weise und ich ehre sein Bedürfnis nach Ruhe.",
+        "Ich lasse alle Eile los und schöpfe neue Lebenskraft.",
+        "Stille ist keine verlorene Zeit, sondern Quelle der Klarheit.",
+        "Ich begegne mir selbst mit Geduld und Sanftheit.",
+        "Ich danke mir für alles Heute und erlaube mir tiefe Erholung."
+      ];
+      notificationText = "Lasse deine Schultern sinken und gönne dir einen ruhigen Moment. 🌙";
+    }
+    return { theme, affirmations, notificationText, isFallback: true };
+  }
+
+  if (l === "fr") {
+    let theme = "Lâcher Prise et Confiance";
+    let affirmations = [
+      "Je respire profondément et je libère les tensions de mon corps.",
+      "J'accueille le mouvement de la vie avec sérénité et confiance.",
+      "Je suis l'espace paisible que traversent les nuages passagers.",
+      "Mon esprit s'apaise à chaque respiration consciente.",
+      "Aujourd'hui, j'avance d'un pas léger et le cœur reconnaissant."
+    ];
+    let notificationText = "Faites une pause de 10 secondes. Respirez et souriez à l'instant présent. 🌸";
+    if (m === "ansioso" || m === "anxious" || m === "anxieux") {
+      theme = "Ancrage dans le Présent";
+      affirmations = [
+        "J'inspire la paix, j'expire les inquiétudes de demain.",
+        "Je suis en sécurité ici et maintenant ; le calme habite en moi.",
+        "Mes pensées sont des nuages ; je suis le ciel vaste et tranquille.",
+        "Souffle après souffle, je choisis la tranquillité.",
+        "Je fais confiance à ma force intérieure pour traverser l'incertitude."
+      ];
+      notificationText = "Respirez profondément maintenant. Revenir à soi est un refuge sûr. ✨";
+    } else if (m === "cansado" || m === "tired" || m === "fatigué") {
+      theme = "Repos et Bienveillance";
+      affirmations = [
+        "Mon corps est sage et j'honore son besoin de repos.",
+        "Je lâche la précipitation et je restaure mon énergie vitale.",
+        "Le calme nourrit ma clarté pour demain.",
+        "Je me traite avec douceur, amour et patience.",
+        "Je remercie mon être pour cette journée et je m'autorise à me reposer."
+      ];
+      notificationText = "Relâchez vos épaules et votre mâchoire. Offrez-vous une pause douce. 🌙";
+    }
+    return { theme, affirmations, notificationText, isFallback: true };
+  }
+
+  if (l === "zh") {
+    let theme = "放下与信任";
+    let affirmations = [
+      "我深深呼吸，选择释放积聚在身体里的紧绷感。",
+      "我顺应生命的流动，信任一切正朝向最好的方向发展。",
+      "我是暴风雨穿行而过的那片宁静天空。",
+      "伴随着每一次有意识的呼吸，我的心境愈发澄明。",
+      "今天，我怀着感恩与轻盈的心稳步前行。"
+    ];
+    let notificationText = "暂停 10 秒钟，深呼吸，感受身体的存在，对当下微笑。🌸";
+    if (m === "ansioso" || m === "anxious" || m === "焦虑") {
+      theme = "锚定当下";
+      affirmations = [
+        "我吸入安宁，呼出对明天的担忧。",
+        "此时此刻我是安全的，平静就在我心中。",
+        "念头如同飘散的云朵，而我是辽阔安稳的天空。",
+        "一呼一吸之间，我选择回归从容。",
+        "我信任自己拥有优雅应对未知的能力。"
+      ];
+      notificationText = "此刻深吸一口气，回到自己内心，便是回到了家。✨";
+    } else if (m === "cansado" || m === "tired" || m === "疲惫") {
+      theme = "休息与自我慈悲";
+      affirmations = [
+        "我的身体充满智慧，我尊重它对休息的呼唤。",
+        "我放下外界的匆忙，允许自己恢复生命能量。",
+        "静心不是浪费时间，而是为明日的清明蓄力。",
+        "我在每一步中都以温柔、爱意与耐心对待自己。",
+        "感谢自己今日的努力，现在允许身心彻底放松。"
+      ];
+      notificationText = "轻柔放下双肩，放松下颌，给自己片刻宁静的喘息。🌙";
+    }
+    return { theme, affirmations, notificationText, isFallback: true };
+  }
+
   let theme = "Soltar y Confiar";
   let affirmations = [
     "Respiro hondo y elijo liberar las tensiones acumuladas en mi cuerpo.",
@@ -997,6 +1400,9 @@ function getProceduralAffirmations(mood: string, stressLevel: string) {
 function getProceduralArticleExpansion(title: string, language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   let finalTitle = title;
   let intro = "";
@@ -1032,6 +1438,48 @@ function getProceduralArticleExpansion(title: string, language: string) {
     ];
     practice = "Faça 3 respirações conscientes antes de cada transição hoje (por exemplo, antes de se levantar, abrir uma porta ou iniciar uma chamada).";
     quote = '"Acalme a mente e a alma falará." — Provérbio Zen';
+  } else if (isDe) {
+    intro = `Die Beschäftigung mit „${title}“ lädt uns ein, die Hektik des Alltags für einen Moment anzuhalten. Sie zeigt uns, dass Stille nicht die Abwesenheit von Bewegung ist, sondern die Präsenz klarer Achtsamkeit.`;
+    sections = [
+      {
+        heading: "Die Wurzel der Praxis",
+        content: "Um die Essenz dieser Lehre zu verstehen, beobachten wir unseren Umgang mit dem ständigen Strom der Gedanken. Wahre Achtsamkeit bedeutet nicht, den Geist zu leeren, sondern allem, was auftaucht, mit ruhiger Freundlichkeit zu begegnen."
+      },
+      {
+        heading: "Stille im Alltag verankern",
+        content: "Du brauchst keine abgelegene Berghütte, um zu üben. Es genügt, einer ganz gewöhnlichen Handlung – wie einer Tasse Tee oder dem Klang deines Atems – ungeteilte Aufmerksamkeit zu schenken."
+      }
+    ];
+    practice = "Nimm heute vor jedem Übergang (z. B. beim Aufstehen oder Öffnen einer Tür) drei bewusste Atemzüge.";
+    quote = '„Beruhige den Geist, und die Seele beginnt zu sprechen.“ — Zen-Sprichwort';
+  } else if (isFr) {
+    intro = `Explorer « ${title} » nous invite à suspendre la course effrénée du quotidien. C'est une invitation à découvrir que la sérénité ne dépend pas du silence extérieur, mais de la qualité de notre présence intérieure.`;
+    sections = [
+      {
+        heading: "La Racine de la Pratique",
+        content: "Pour saisir l'essence de cet enseignement, il suffit d'observer notre relation aux pensées. La pleine conscience ne consiste pas à faire le vide, mais à accueillir chaque pensée comme une feuille glissant paisiblement sur une rivière."
+      },
+      {
+        heading: "Intégrer le Calme au Quotidien",
+        content: "Nul besoin de se retirer en montagne : vous pouvez pratiquer en portant une attention sincère à un geste simple, comme ressentir la chaleur d'une tasse entre vos mains ou écouter le vent."
+      }
+    ];
+    practice = "Prenez 3 respirations lentes et conscientes avant chaque transition de votre journée.";
+    quote = '« Apaise l’esprit, et l’âme se mettra à parler. » — Proverbe Zen';
+  } else if (isZh) {
+    intro = `探索「${title}」邀请我们在日常的忙碌中停下脚步，体悟内在觉察的细腻纹理——真正的宁静并非外界毫无声响，而是心境清澈临在。`;
+    sections = [
+      {
+        heading: "修行的根基",
+        content: "要领悟这一教导的精髓，我们需要观察自己如何回应不断流淌的念头。真正的正念并非强迫大脑空白，而是学会像观察溪流上的落叶一样，温和地看着念头来去。"
+      },
+      {
+        heading: "在日常中安住静心",
+        content: "这份智慧的可贵之处在于它随时随地皆可实践。你不需要隐居深山，只需全神贯注地感受眼前的感官体验——无论是手中茶杯的温热，还是耳畔微风的声音。"
+      }
+    ];
+    practice = "今天在每次日常转换前（如起身、开门或开始通话前），先做 3 次有意识的深呼吸。";
+    quote = '“止息心浪，灵魂自会诉说永恒。” —— 禅宗箴言';
   } else {
     intro = `La exploración de "${title}" nos invita a detener la inercia del día a día. Se trata de un viaje hacia la observación atenta de nuestra conciencia, recordándonos que la paz interior no depende de la ausencia de ruido externo, sino del cultivo de la presencia pura.`;
     sections = [
@@ -1061,6 +1509,9 @@ function getProceduralArticleExpansion(title: string, language: string) {
 function getProceduralAstrology(language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   // Procedural variation based on day of the month
   const today = new Date();
@@ -1180,6 +1631,165 @@ function getProceduralAstrology(language: string) {
     transits = sel.transits;
     advice = sel.advice;
     recommendedPractice = sel.practice;
+  } else if (isDe) {
+    const options = [
+      {
+        title: "Mond im Trigon zu Neptun",
+        climate: "Heute strömt der Himmel in einer besonders feinfühligen, mystischen Schwingung. Neptun weicht die Strenge Saturns auf, stärkt die Intuition und öffnet innere Kanäle für Träume und Kontemplation.",
+        transits: [
+          { aspect: "Mond Trigon Neptun", influence: "Vertieft Mitgefühl, lebhafte Träume und intuitive Wahrnehmung.", score: 5 },
+          { aspect: "Sonne Sextil Uranus", influence: "Schenkt unerwartete Geistesblitze und kreative Erneuerung.", score: 4 },
+          { aspect: "Merkur Konjunktion Venus", influence: "Fördert sanfte, herzliche Kommunikation.", score: 4 }
+        ],
+        advice: "Vermeide heute Härte oder Zwang. Die Antworten kommen nicht aus dem Kampf, sondern aus stiller Empfänglichkeit.",
+        practice: "Zünde eine Kerze an, schließe die Augen und meditiere fünf Minuten lang über das Bild eines ruhigen blauen Ozeans."
+      },
+      {
+        title: "Sonne Sextil Mars & Jupiter",
+        climate: "Eine kraftvolle Sonnenströmung aus Vitalität und Wachstum prägt den Tag. Feuer und Luft sind im Gleichgewicht – ideal, um bewusste Vorhaben mit Mut zu beginnen.",
+        transits: [
+          { aspect: "Sonne Sextil Mars", influence: "Verleiht klaren Mut und zielgerichtete Tatkraft.", score: 5 },
+          { aspect: "Mond Sextil Jupiter", influence: "Weitet das Herz und öffnet den Blick für Fülle.", score: 4 },
+          { aspect: "Saturn in den Fischen", influence: "Erinnert daran, tragfähige innere Fundamente zu bauen.", score: 3 }
+        ],
+        advice: "Lenke diese Energie auf ein einziges sinnvolles Ziel statt in Diskussionen.",
+        practice: "Notiere 3 klare Absichten auf Papier und visualisiere ruhig deinen ersten Schritt."
+      },
+      {
+        title: "Venus im Quadrat zu Pluto",
+        climate: "Tiefe emotionale Strömungen berühren heute dein Inneres. Pluto lädt zu radikaler Ehrlichkeit und Transformation in Beziehungen und Selbstwert ein.",
+        transits: [
+          { aspect: "Venus Quadrat Pluto", influence: "Macht alte Bindungsmuster sichtbar, damit sie heilen können.", score: 2 },
+          { aspect: "Mond Konjunktion Saturn", influence: "Lädt zu innerer Sammlung und Selbstfürsorge ein.", score: 3 },
+          { aspect: "Neptun Sextil Pluto", influence: "Wandelt alte Schwere langsam in Mitgefühl um.", score: 5 }
+        ],
+        advice: "Atme ruhig durch, wenn alte Trigger auftauchen. Wandel reinigt den Weg.",
+        practice: "Praktiziere 5 Minuten Box-Breathing und lasse innerlich los, was dir nicht mehr dient."
+      },
+      {
+        title: "Merkur Trigon Saturn in Luftzeichen",
+        climate: "Ein Tag tiefer geistiger Klarheit und geordneter Weisheit. Ideal für Studium, Kontemplation und strukturierte innere Arbeit.",
+        transits: [
+          { aspect: "Merkur Trigon Saturn", influence: "Stärkt Konzentration, Disziplin und klares Denken.", score: 5 },
+          { aspect: "Sonne Konjunktion Merkur", influence: "Erhellt den Geist für klare Entscheidungen und Schreiben.", score: 4 },
+          { aspect: "Mond Trigon Mars", influence: "Gibt ruhigen Schwung für zügiges Handeln.", score: 4 }
+        ],
+        advice: "Widme dich ruhiger Lektüre oder dem Ordnen deiner Gedanken.",
+        practice: "Verbringe 10 Minuten in Stille und schreibe anschließend deine wichtigsten Prioritäten auf."
+      }
+    ];
+    const sel = options[seed];
+    transitTitle = sel.title;
+    generalClimate = sel.climate;
+    transits = sel.transits;
+    advice = sel.advice;
+    recommendedPractice = sel.practice;
+  } else if (isFr) {
+    const options = [
+      {
+        title: "Lune en Trigone avec Neptune",
+        climate: "Aujourd'hui, le ciel vibre d'une onde mystique particulièrement élevée. Neptune adoucit la rigueur de Saturne, ouvrant largement les canaux de l'intuition, de la contemplation et de l'écoute onirique.",
+        transits: [
+          { aspect: "Lune Trigone Neptune", influence: "Approfondit l'empathie émotionnelle, les rêves vifs et la sensibilité intuitive.", score: 5 },
+          { aspect: "Soleil Sextil Uranus", influence: "Apporte des étincelles d'éveil et des élans créatifs inattendus.", score: 4 },
+          { aspect: "Mercure Conjonction Vénus", influence: "Adoucit les échanges : les mots coulent avec grâce et compassion.", score: 4 }
+        ],
+        advice: "Évitez de forcer les situations aujourd'hui. Les réponses naissent dans la réceptivité silencieuse plutôt que dans la lutte mentale.",
+        practice: "Allumez une bougie douce, fermez les yeux et méditez sur un océan bleu calme en laissant passer vos pensées."
+      },
+      {
+        title: "Soleil Sextil Mars & Jupiter",
+        climate: "Un courant solaire de vitalité et d'expansion éclaire la voûte céleste. Les éléments Feu et Air s'harmonisent pour soutenir vos élans spirituels et vos intentions conscientes.",
+        transits: [
+          { aspect: "Soleil Sextil Mars", influence: "Offre un courage centré et une belle énergie pour dépasser l'inertie.", score: 5 },
+          { aspect: "Lune Sextil Jupiter", influence: "Ouvre le cœur et amplifie le sentiment de gratitude et d'abondance.", score: 4 },
+          { aspect: "Saturne en Poissons", influence: "Invite à bâtir des fondations intérieures solides plutôt que des apparences.", score: 3 }
+        ],
+        advice: "Canalisez ce feu créateur vers une intention unique et lumineuse, loin des disputes stériles.",
+        practice: "Écrivez 3 intentions claires sur papier et visualisez calmement votre prochain pas."
+      },
+      {
+        title: "Vénus en Carré avec Pluton",
+        climate: "Le cosmos explore aujourd'hui des eaux émotionnelles profondes. Pluton appelle à une authenticité sincère et à la transformation de nos attachements.",
+        transits: [
+          { aspect: "Vénus Carré Pluton", influence: "Met en lumière d'anciens schémas affectifs prêts à être apaisés.", score: 2 },
+          { aspect: "Lune Conjonction Saturne", influence: "Invite au recueillement et à trouver votre propre réconfort intérieur.", score: 3 },
+          { aspect: "Neptune Sextil Pluton", influence: "Transmute peu à peu les tensions collectives en compassion.", score: 5 }
+        ],
+        advice: "Respirez profondément face aux émotions intenses : la transformation libère ce qui ne vous sert plus.",
+        practice: "Pratiquez la respiration carrée pendant 5 minutes et notez ce que vous choisissez de lâcher."
+      },
+      {
+        title: "Mercure Trigone Saturne en Signes d'Air",
+        climate: "Une journée d'une grande clarté mentale, unissant lucidité et sagesse intérieure. Idéal pour l'étude, la contemplation ou l'organisation de votre journal.",
+        transits: [
+          { aspect: "Mercure Trigone Saturne", influence: "Renforce la concentration et la capacité à formuler des idées profondes.", score: 5 },
+          { aspect: "Soleil Conjonction Mercure", influence: "Éclaire le discernement pour écrire et décider avec justesse.", score: 4 },
+          { aspect: "Lune Trigone Mars", influence: "Apporte un élan émotionnel fluide pour agir sans procrastination.", score: 4 }
+        ],
+        advice: "Accordez un moment à une lecture inspirante ou à l'étude calme.",
+        practice: "Passez 10 minutes en silence, puis listez les habitudes qui soutiennent votre paix."
+      }
+    ];
+    const sel = options[seed];
+    transitTitle = sel.title;
+    generalClimate = sel.climate;
+    transits = sel.transits;
+    advice = sel.advice;
+    recommendedPractice = sel.practice;
+  } else if (isZh) {
+    const options = [
+      {
+        title: "月亮三合海王星",
+        climate: "今日天象流淌着极为柔和而深邃的灵性波动。海王星柔化了土星的紧绷感，让直觉力大幅提升，是进行静心冥想、塔罗觉察与梦境解析的黄金窗口。",
+        transits: [
+          { aspect: "月亮三合海王星", influence: "深化情感共鸣、清晰梦境与内在直觉敏感度。", score: 5 },
+          { aspect: "太阳六合天王星", influence: "带来灵光乍现的觉醒时刻与创造性突破。", score: 4 },
+          { aspect: "水星合相金星", influence: "柔化日常沟通，言语中流露慈悲与美感。", score: 4 }
+        ],
+        advice: "今日避免强求或执着控制。让答案在安静的接纳中自然浮现。",
+        practice: "点亮一盏柔和的蜡烛或线香，闭眼观想深邃宁静的蓝色海洋，让思绪随波远去。"
+      },
+      {
+        title: "太阳六合火星与木星",
+        climate: "一股充满生机与扩展感的太阳能量主导今日星象，火元素与风元素和谐共振，非常适宜开启灵性计划与设定积极意图。",
+        transits: [
+          { aspect: "太阳六合火星", influence: "赋予专注的勇气与行动力，打破内在停滞。", score: 5 },
+          { aspect: "月亮六合木星", influence: "敞开心轮，增强善意与丰盛的感知力。", score: 4 },
+          { aspect: "土星双鱼座", influence: "提醒我们打下坚实的内在根基，而非追求表面形式。", score: 3 }
+        ],
+        advice: "将充沛的活力聚焦于一件有意义的事情上，远离无谓争执。",
+        practice: "在纸上写下 3 个清晰的灵性目标，沉稳地观想自己迈出笃定的第一步。"
+      },
+      {
+        title: "金星四分冥王星",
+        climate: "今日宇宙能量触及深层情感水域。冥王星呼唤我们在自我价值与亲密关系中保持彻底的真诚与转化。",
+        transits: [
+          { aspect: "金星四分冥王星", influence: "照见潜藏的执着与情绪模式，促成深层疗愈。", score: 2 },
+          { aspect: "月亮合相土星", influence: "引导我们向内收摄，在独处中建立内在安稳。", score: 3 },
+          { aspect: "海王星六合冥王星", influence: "将深层焦虑逐步转化为慈悲与直觉重生。", score: 5 }
+        ],
+        advice: "当情绪波动出现时，先深呼吸。转化的火焰旨在净化不再服务于你的旧模式。",
+        practice: "练习 5 分钟箱式呼吸，随后写下并放下令你感到沉重的一段执念。"
+      },
+      {
+        title: "水星三合土星（风象共振）",
+        climate: "这是思维澄明、理性与古老智慧交融的一天。非常适合研习卡巴拉、数字命理或整理灵性日志。",
+        transits: [
+          { aspect: "水星三合土星", influence: "提升专注力与条理性，能将深奥洞见清晰表达。", score: 5 },
+          { aspect: "太阳合相水星", influence: "照亮心智，助力书写、坦诚沟通与明智抉择。", score: 4 },
+          { aspect: "月亮三合火星", influence: "提供温和而果断的行动力，远离拖延。", score: 4 }
+        ],
+        advice: "留出一段安静阅读或系统思考的时间。",
+        practice: "在绝对安静中静坐 10 分钟，然后列出最能守护你内心平静的习惯。"
+      }
+    ];
+    const sel = options[seed];
+    transitTitle = sel.title;
+    generalClimate = sel.climate;
+    transits = sel.transits;
+    advice = sel.advice;
+    recommendedPractice = sel.practice;
   } else {
     const options = [
       {
@@ -1258,6 +1868,12 @@ const getLanguageInstruction = (lang?: string) => {
   }
   if (l === "de") {
     return "All response texts (including titles, descriptions, reflections, names, keys, advices, meanings, quotes, mantras, practicalActions, blessings, sefirot, pathDescription, runes, summary, interpretations, etc.) MUST be written in German. Do NOT use Spanish.";
+  }
+  if (l === "fr") {
+    return "All response texts (including titles, descriptions, reflections, names, keys, advices, meanings, quotes, mantras, practicalActions, blessings, sefirot, pathDescription, runes, summary, interpretations, etc.) MUST be written in French. Do NOT use Spanish.";
+  }
+  if (l === "zh") {
+    return "All response texts (including titles, descriptions, reflections, names, keys, advices, meanings, quotes, mantras, practicalActions, blessings, sefirot, pathDescription, runes, summary, interpretations, etc.) MUST be written in Simplified Mandarin Chinese (简体中文). Do NOT use Spanish.";
   }
   return "All response texts (including titles, descriptions, reflections, names, keys, advices, meanings, quotes, mantras, practicalActions, blessings, sefirot, pathDescription, runes, summary, interpretations, etc.) MUST be written in Spanish.";
 };
@@ -1647,13 +2263,15 @@ Devuelve el resultado en JSON con el formato:
 // 6. Custom Affirmations based on Mood / Stress
 // (Provides direct tailored text, used for personalized notifications & daily affirmations)
 app.post("/api/affirmations", async (req, res) => {
-  const { mood, stressLevel } = req.body;
+  const { mood, stressLevel, language } = req.body;
   const userMood = mood || "neutral";
   const userStress = stressLevel || "moderado";
+  const lang = language || "es";
 
   try {
     const prompt = `Actúa como un consejero de mindfulness y bienestar emocional.
 El usuario se siente con un ánimo de tipo "${userMood}" y tiene un nivel de estrés o cansancio de tipo "${userStress}".
+${getLanguageInstruction(lang)}
 
 Genera una lista de 5 afirmaciones poderosas y un recordatorio de notificación de atención plena.
 Devuelve el resultado en JSON con el formato:
@@ -1692,7 +2310,7 @@ Devuelve el resultado en JSON con el formato:
     res.json(result);
   } catch (err: any) {
     console.log(`[Offline Spiritual Mode] Affirmations fallback active (status: ${err?.status || "unavailable"}).`);
-    const fallback = getProceduralAffirmations(userMood, userStress);
+    const fallback = getProceduralAffirmations(userMood, userStress, lang);
     res.json(fallback);
   }
 });
@@ -1861,35 +2479,38 @@ function getProceduralZodiac(birthDate: string, language: string) {
   const sign = getZodiacSign(birthDate);
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   const signNames: any = {
-    aries: { es: "Aries ♈", en: "Aries ♈", pt: "Áries ♈" },
-    taurus: { es: "Tauro ♉", en: "Taurus ♉", pt: "Touro ♉" },
-    gemini: { es: "Géminis ♊", en: "Gemini ♊", pt: "Gêmeos ♊" },
-    cancer: { es: "Cáncer ♋", en: "Cancer ♋", pt: "Câncer ♋" },
-    leo: { es: "Leo ♌", en: "Leo ♌", pt: "Leão ♌" },
-    virgo: { es: "Virgo ♍", en: "Virgo ♍", pt: "Virgem ♍" },
-    libra: { es: "Libra ♎", en: "Libra ♎", pt: "Libra ♎" },
-    scorpio: { es: "Escorpio ♏", en: "Scorpio ♏", pt: "Escorpião ♏" },
-    sagittarius: { es: "Sagitario ♐", en: "Sagittarius ♐", pt: "Sagitário ♐" },
-    capricorn: { es: "Capricornio ♑", en: "Capricorn ♑", pt: "Capricórnio ♑" },
-    aquarius: { es: "Acuario ♒", en: "Aquarius ♒", pt: "Aquário ♒" },
-    pisces: { es: "Piscis ♓", en: "Pisces ♓", pt: "Peixes ♓" },
+    aries: { es: "Aries ♈", en: "Aries ♈", pt: "Áries ♈", de: "Widder ♈", fr: "Bélier ♈", zh: "白羊座 ♈" },
+    taurus: { es: "Tauro ♉", en: "Taurus ♉", pt: "Touro ♉", de: "Stier ♉", fr: "Taureau ♉", zh: "金牛座 ♉" },
+    gemini: { es: "Géminis ♊", en: "Gemini ♊", pt: "Gêmeos ♊", de: "Zwillinge ♊", fr: "Gémeaux ♊", zh: "双子座 ♊" },
+    cancer: { es: "Cáncer ♋", en: "Cancer ♋", pt: "Câncer ♋", de: "Krebs ♋", fr: "Cancer ♋", zh: "巨蟹座 ♋" },
+    leo: { es: "Leo ♌", en: "Leo ♌", pt: "Leão ♌", de: "Löwe ♌", fr: "Lion ♌", zh: "狮子座 ♌" },
+    virgo: { es: "Virgo ♍", en: "Virgo ♍", pt: "Virgem ♍", de: "Jungfrau ♍", fr: "Vierge ♍", zh: "处女座 ♍" },
+    libra: { es: "Libra ♎", en: "Libra ♎", pt: "Libra ♎", de: "Waage ♎", fr: "Balance ♎", zh: "天秤座 ♎" },
+    scorpio: { es: "Escorpio ♏", en: "Scorpio ♏", pt: "Escorpião ♏", de: "Skorpion ♏", fr: "Scorpion ♏", zh: "天蝎座 ♏" },
+    sagittarius: { es: "Sagitario ♐", en: "Sagittarius ♐", pt: "Sagitário ♐", de: "Schütze ♐", fr: "Sagittaire ♐", zh: "射手座 ♐" },
+    capricorn: { es: "Capricornio ♑", en: "Capricorn ♑", pt: "Capricórnio ♑", de: "Steinbock ♑", fr: "Capricorne ♑", zh: "摩羯座 ♑" },
+    aquarius: { es: "Acuario ♒", en: "Aquarius ♒", pt: "Aquário ♒", de: "Wassermann ♒", fr: "Verseau ♒", zh: "水瓶座 ♒" },
+    pisces: { es: "Piscis ♓", en: "Pisces ♓", pt: "Peixes ♓", de: "Fische ♓", fr: "Poissons ♓", zh: "双鱼座 ♓" },
   };
 
   const elements: any = {
-    aries: { es: "Fuego (Iniciación y Coraje)", en: "Fire (Initiation & Courage)", pt: "Fogo (Iniciação e Coragem)" },
-    taurus: { es: "Tierra (Estabilidad y Sensualidad)", en: "Earth (Stability & Sensuality)", pt: "Terra (Estabilidade e Sensualidade)" },
-    gemini: { es: "Aire (Intelecto y Versatilidad)", en: "Air (Intellect & Versatility)", pt: "Ar (Intelecto e Versatilidade)" },
-    cancer: { es: "Agua (Emoción y Nutrición)", en: "Water (Emotion & Nurture)", pt: "Água (Emoção e Nutrição)" },
-    leo: { es: "Fuego (Brillo y Expresión)", en: "Fire (Radiance & Expression)", pt: "Fogo (Brilho e Expressão)" },
-    virgo: { es: "Tierra (Análisis y Purificación)", en: "Earth (Analysis & Purification)", pt: "Terra (Análise e Purificação)" },
-    libra: { es: "Aire (Armonía y Relación)", en: "Air (Harmony & Relationship)", pt: "Ar (Harmonia e Relação)" },
-    scorpio: { es: "Agua (Transmutación y Misterio)", en: "Water (Transmutation & Mystery)", pt: "Água (Transmutação e Mistério)" },
-    sagittarius: { es: "Fuego (Búsqueda y Filosofía)", en: "Fire (Search & Philosophy)", pt: "Fogo (Busca e Filosofia)" },
-    capricorn: { es: "Tierra (Estructura y Maestría)", en: "Earth (Structure & Mastery)", pt: "Terra (Estrutura e Maestria)" },
-    aquarius: { es: "Aire (Visión y Revolución)", en: "Air (Vision & Revolution)", pt: "Ar (Visão e Revolução)" },
-    pisces: { es: "Agua (Trascendencia y Disolución)", en: "Water (Transcendence & Dissolution)", pt: "Água (Trascendência e Dissolução)" },
+    aries: { es: "Fuego (Iniciación y Coraje)", en: "Fire (Initiation & Courage)", pt: "Fogo (Iniciação e Coragem)", de: "Feuer (Aufbruch & Mut)", fr: "Feu (Initiation & Courage)", zh: "火象（开启与勇气）" },
+    taurus: { es: "Tierra (Estabilidad y Sensualidad)", en: "Earth (Stability & Sensuality)", pt: "Terra (Estabilidade e Sensualidade)", de: "Erde (Stabilität & Sinnlichkeit)", fr: "Terre (Stabilité & Ancrage)", zh: "土象（稳固与感知）" },
+    gemini: { es: "Aire (Intelecto y Versatilidad)", en: "Air (Intellect & Versatility)", pt: "Ar (Intelecto e Versatilidade)", de: "Luft (Geist & Vielseitigkeit)", fr: "Air (Esprit & Curiosité)", zh: "风象（心智与灵动）" },
+    cancer: { es: "Agua (Emoción y Nutrición)", en: "Water (Emotion & Nurture)", pt: "Água (Emoção e Nutrição)", de: "Wasser (Gefühl & Fürsorge)", fr: "Eau (Émotion & Intuition)", zh: "水象（情感与滋养）" },
+    leo: { es: "Fuego (Brillo y Expresión)", en: "Fire (Radiance & Expression)", pt: "Fogo (Brilho e Expressão)", de: "Feuer (Strahlkraft & Ausdruck)", fr: "Feu (Rayonnement & Expression)", zh: "火象（光芒与创造）" },
+    virgo: { es: "Tierra (Análisis y Purificación)", en: "Earth (Analysis & Purification)", pt: "Terra (Análise e Purificação)", de: "Erde (Klarheit & Heilung)", fr: "Terre (Discernement & Service)", zh: "土象（洞察与净化）" },
+    libra: { es: "Aire (Armonía y Relación)", en: "Air (Harmony & Relationship)", pt: "Ar (Harmonia e Relação)", de: "Luft (Harmonie & Balance)", fr: "Air (Harmonie & Équilibre)", zh: "风象（和谐与联结）" },
+    scorpio: { es: "Agua (Transmutación y Misterio)", en: "Water (Transmutation & Mystery)", pt: "Água (Transmutação e Mistério)", de: "Wasser (Wandlung & Tiefe)", fr: "Eau (Transmutation & Profondeur)", zh: "水象（蜕变与深邃）" },
+    sagittarius: { es: "Fuego (Búsqueda y Filosofía)", en: "Fire (Search & Philosophy)", pt: "Fogo (Busca e Filosofia)", de: "Feuer (Weite & Weisheit)", fr: "Feu (Quête & Sagesse)", zh: "火象（求索与哲思）" },
+    capricorn: { es: "Tierra (Estructura y Maestría)", en: "Earth (Structure & Mastery)", pt: "Terra (Estrutura e Maestria)", de: "Erde (Struktur & Meisterschaft)", fr: "Terre (Structure & Maîtrise)", zh: "土象（秩序与修持）" },
+    aquarius: { es: "Aire (Visión y Revolución)", en: "Air (Vision & Revolution)", pt: "Ar (Visão e Revolução)", de: "Luft (Vision & Freiheit)", fr: "Air (Vision & Fraternité)", zh: "风象（远见与革新）" },
+    pisces: { es: "Agua (Trascendencia y Disolución)", en: "Water (Transcendence & Dissolution)", pt: "Água (Trascendência e Dissolução)", de: "Wasser (Transzendenz & Mitgefühl)", fr: "Eau (Transcendance & Compassion)", zh: "水象（超脱与慈悲）" },
   };
 
   const rulingPlanets: any = {
@@ -2159,7 +2780,93 @@ function getProceduralZodiac(birthDate: string, language: string) {
     }
   };
 
-  const l = isEn ? "en" : isPt ? "pt" : "es";
+  const l = isEn ? "en" : isPt ? "pt" : isDe ? "de" : isFr ? "fr" : isZh ? "zh" : "es";
+
+  const deExtras: Record<string, { planet: string; personality: string; strengths: string[]; challenges: string[]; advice: string }> = {
+    aries: { planet: "Mars, der Funke des Lebens", personality: "Du trägst einen mutigen Pioniergeist in dir, der Neues wagt und Klarheit durch entschlossenes Handeln sucht.", strengths: ["Starke Initiative", "Mutiges Herz", "Natürliche Führung"], challenges: ["Ungeduld", "Rasche Reizbarkeit"], advice: "Verbinde dein inneres Feuer mit ruhigem Atem, bevor du handelst." },
+    taurus: { planet: "Venus, die Schönheit der Form", personality: "Deine Seele schwingt im ruhigen Rhythmus der Erde und findet Frieden in Beständigkeit, Natur und Achtsamkeit.", strengths: ["Geduld", "Verlässlichkeit", "Sinn für Schönheit"], challenges: ["Festhalten", "Starrsinn"], advice: "Vertraue dem Wandel und öffne die Hände für das Neue." },
+    gemini: { planet: "Merkur, die Brücke des Geistes", personality: "Ein wacher, neugieriger Geist verbindet Welten durch Sprache, Leichtigkeit und vielseitiges Denken.", strengths: ["Geistige Beweglichkeit", "Ausdruckskraft", "Wissensdurst"], challenges: ["Zerstreuung", "Innere Unruhe"], advice: "Ankere deinen schnellen Geist regelmäßig in fünf Minuten Stille." },
+    cancer: { planet: "Der Mond, Hüter der Erinnerung", personality: "Tiefe Empathie und feine Intuition machen dein Herz zu einem schützenden Raum für dich und andere.", strengths: ["Mitgefühl", "Tiefe Intuition", "Fürsorge"], challenges: ["Stimmungsschwankungen", "Überempfindlichkeit"], advice: "Nähre zuerst dein eigenes Herz, bevor du für andere sorgst." },
+    leo: { planet: "Die Sonne, Strahlkraft des Bewusstseins", personality: "Ein warmes, großzügiges Herz sucht ehrlichen Ausdruck, Kreativität und innere Würde.", strengths: ["Herzlichkeit", "Kreativität", "Großmut"], challenges: ["Stolz", "Wunsch nach Bestätigung"], advice: "Strahle aus stiller innerer Freude, unabhängig vom äußeren Beifall." },
+    virgo: { planet: "Merkur, Alchemie des Details", personality: "Dein scharfer Geist erkennt feine Zusammenhänge und verwandelt Unruhe durch Achtsamkeit in Ordnung.", strengths: ["Klarheit", "Hilfsbereitschaft", "Feinsinn"], challenges: ["Perfektionismus", "Sorgenkreisen"], advice: "Erlaube dem Leben, unvollkommen und dennoch heil zu sein." },
+    libra: { planet: "Venus, Spiegel der Harmonie", personality: "Dein Weg ist das Gleichgewicht zwischen Innen und Außen, geprägt von Sinn für Gerechtigkeit und Schönheit.", strengths: ["Diplomatie", "Gerechtigkeitssinn", "Anmut"], challenges: ["Unentschlossenheit", "Konfliktscheu"], advice: "Triff Entscheidungen aus deiner eigenen Mitte heraus." },
+    scorpio: { planet: "Pluto, Hüter der Wandlung", personality: "Du scheust keine Tiefe und besitzt die Kraft, Krisen in innere Klarheit und Erneuerung zu verwandeln.", strengths: ["Tiefgang", "Loyalität", "Transformationskraft"], challenges: ["Misstrauen", "Festhalten an Schmerz"], advice: "Lasse durch Vergebung alte Lasten los und gewinne neue Freiheit." },
+    sagittarius: { planet: "Jupiter, Pfeil der Erkenntnis", personality: "Ein weiter, suchender Geist strebt nach Sinn, Wahrheit und innerer Freiheit.", strengths: ["Optimismus", "Weitsicht", "Freiheitsliebe"], challenges: ["Ungeduld", "Übertreibung"], advice: "Entdecke das große Abenteuer direkt in diesem gegenwärtigen Atemzug." },
+    capricorn: { planet: "Saturn, Meister der Zeit", personality: "Mit Ausdauer und ruhiger Disziplin baust du Schritt für Schritt tragfähige Fundamente.", strengths: ["Verantwortung", "Ausdauer", "Integrität"], challenges: ["Härte gegen sich selbst", "Pessimismus"], advice: "Erlaube dir auch Weichheit und Ruhe abseits aller Pflichten." },
+    aquarius: { planet: "Uranus, Funke der Befreiung", personality: "Ein freier, visionärer Geist denkt über gewohnte Grenzen hinaus und sucht echte Verbundenheit.", strengths: ["Originalität", "Weitblick", "Unabhängigkeit"], challenges: ["Emotionale Distanz", "Trotz"], advice: "Verbinde deine großen Ideen mit warmer Nähe zu den Menschen um dich." },
+    pisces: { planet: "Neptun, Ozean des Mitgefühls", personality: "Deine feinfühlige Seele nimmt Stimmungen tief wahr und findet in Stille, Kunst und Mitgefühl ihre Kraft.", strengths: ["Empathie", "Fantasie", "Spirituelle Tiefe"], challenges: ["Realitätsflucht", "Grenzenlosigkeit"], advice: "Schütze deine Sensibilität durch liebevolle Grenzen und Erdung." },
+  };
+  const frExtras: Record<string, { planet: string; personality: string; strengths: string[]; challenges: string[]; advice: string }> = {
+    aries: { planet: "Mars, l'élan de vie", personality: "Vous portez un esprit pionnier ardent, animé par le courage d'ouvrir de nouveaux chemins avec authenticité.", strengths: ["Initiative audacieuse", "Courage sincère", "Élan naturel"], challenges: ["Impatience", "Impulsivité"], advice: "Alliez votre feu intérieur à une respiration calme avant d'agir." },
+    taurus: { planet: "Vénus, beauté de la forme", personality: "Votre âme s'accorde au rythme paisible de la terre, trouvant sa force dans la constance, la nature et la présence.", strengths: ["Patience sage", "Fidélité", "Sens esthétique"], challenges: ["Attachement", "Résistance au changement"], advice: "Accueillez l'impermanence avec douceur et lâchez les prises inutiles." },
+    gemini: { planet: "Mercure, pont de l'esprit", personality: "Esprit vif et curieux, vous reliez les idées et les cœurs par la parole et une soif infinie de comprendre.", strengths: ["Vivacité d'esprit", "Adaptabilité", "Éloquence"], challenges: ["Dispersion", "Agitation mentale"], advice: "Ancrez votre esprit dans le silence du cœur quelques minutes par jour." },
+    cancer: { planet: "La Lune, mémoire de l'âme", personality: "Votre refuge est l'océan du ressenti profond, porté par une intuition fine et une grande bienveillance protectrice.", strengths: ["Compassion", "Intuition profonde", "Écoute bienveillante"], challenges: ["Hypersensibilité", "Nostalgie"], advice: "Prenez soin de votre propre paix intérieure avec autant de tendresse que pour autrui." },
+    leo: { planet: "Le Soleil, clarté de conscience", personality: "Vous portez une flamme généreuse et créative, appelée à rayonner avec noblesse et authenticité.", strengths: ["Générosité", "Chaleur créative", "Noblesse de cœur"], challenges: ["Orgueil", "Besoin de reconnaissance"], advice: "Rayonnez pour la joie simple d'offrir et de servir, sans attendre d'applaudissements." },
+    virgo: { planet: "Mercure, alchimie du détail", personality: "Votre regard attentif discerne l'ordre caché dans les petites choses et transforme le chaos en soin concret.", strengths: ["Discernement", "Sens du service", "Attention juste"], challenges: ["Perfectionnisme", "Anxiété de contrôle"], advice: "Faites confiance à la perfection imparfaite de la vie telle qu'elle est." },
+    libra: { planet: "Vénus, miroir d'harmonie", personality: "Votre chemin est une danse d'équilibre à la recherche de la paix, de la beauté et de la justesse relationnelle.", strengths: ["Diplomatie", "Sens de la justice", "Grâce intérieure"], challenges: ["Indécision", "Peur du conflit"], advice: "Décider avec douceur est un acte de respect envers votre vérité intérieure." },
+    scorpio: { planet: "Pluton, gardien de la mue", personality: "Vous n'avez pas peur des profondeurs : votre force transforme chaque épreuve en renaissance lucide.", strengths: ["Force de transformation", "Loyauté", "Lucidité"], challenges: ["Rancune", "Contrôle émotionnel"], advice: "Laissez le pardon nettoyer vos eaux intérieures pour retrouver votre pleine liberté." },
+    sagittarius: { planet: "Jupiter, flèche de la quête", personality: "Chercheur infatigable de sens et d'horizons, votre esprit s'épanouit dans la foi, l'étude et la liberté.", strengths: ["Optimisme", "Sagesse philosophique", "Esprit libre"], challenges: ["Dispersion", "Impatience"], advice: "La plus grande aventure spirituelle commence ici même, dans le souffle présent." },
+    capricorn: { planet: "Saturne, maître du temps", personality: "Vous bâtissez avec persévérance et droiture, gravissant pas à pas la montagne de la maîtrise intérieure.", strengths: ["Discipline sereine", "Responsabilité", "Intégrité"], challenges: ["Rigueur excessive", "Auto-exigence"], advice: "Autorisez-vous la douceur et le repos : l'eau souple polit la roche la plus dure." },
+    aquarius: { planet: "Uranus, souffle d'éveil", personality: "Visionnaire et indépendant(e), vous aspirez à renouveler les idées et à tisser une fraternité sincère.", strengths: ["Originalité", "Vision humaniste", "Indépendance d'esprit"], challenges: ["Détachement froid", "Rébellion"], advice: "Ouvrez votre cœur à la tendresse du lien proche autant qu'aux grands idéaux." },
+    pisces: { planet: "Neptune, océan d'unité", personality: "Âme sensible et contemplative, vous percevez les courants subtils avec une compassion infinie.", strengths: ["Empathie profonde", "Imagination mystique", "Dévotion"], challenges: ["Fuite du réel", "Oubli de soi"], advice: "Posez des limites douces pour préserver votre sensibilité sacrée." },
+  };
+  const zhExtras: Record<string, { planet: string; personality: string; strengths: string[]; challenges: string[]; advice: string }> = {
+    aries: { planet: "火星（生命原动力）", personality: "你拥有炽热的开创精神，如破晓的第一缕微光，渴望通过真诚而果断的行动展现自我。", strengths: ["果敢行动力", "赤诚勇气", "自然领导力"], challenges: ["容易急躁", "冲动情绪"], advice: "学习神圣的等待，在行动前先让呼吸沉淀片刻。" },
+    taurus: { planet: "金星（形式之美）", personality: "你的灵魂与大地沉稳的节律共振，在自然、静谧与踏实创造中寻得深沉的安宁。", strengths: ["沉稳耐心", "忠诚可靠", "审美感知"], challenges: ["执念不放", "抗拒改变"], advice: "真正的稳定来自顺应无常的流动，温和地松开过度紧握的双手。" },
+    gemini: { planet: "水星（心智桥梁）", personality: "你是敏锐的讯息传递者，以语言和无尽的好奇心连接不同世界，渴望看见真理的多重面向。", strengths: ["思维敏捷", "适应力强", "善于表达"], challenges: ["精力分散", "思虑过多"], advice: "将飞翔的思绪锚定在胸口的宁静之中，在言语之外感受临在。" },
+    cancer: { planet: "月亮（灵魂记忆）", personality: "你栖居于深邃的情感海洋之中，拥有如潮汐般细腻的直觉与守护他人的温柔力量。", strengths: ["深厚共情", "灵性直觉", "温暖守护"], challenges: ["情绪起伏", "过度敏感"], advice: "先用慈悲滋养自己的心灵家园，再向外界分享温柔。" },
+    leo: { planet: "太阳（觉知之光）", personality: "你心中燃着创造与尊严的火焰，渴望坦荡表达真我，将温暖与慷慨带给周围的人。", strengths: ["阳光魅力", "慷慨赤诚", "创造力量"], challenges: ["过度骄傲", "渴望认可"], advice: "真正的高贵无需外在掌声，只需因纯粹的爱与奉献而发光。" },
+    virgo: { planet: "水星（细节炼金）", personality: "你以清明的洞察力在细微处寻找秩序与疗愈之道，能将纷乱梳理为和谐的节奏。", strengths: ["细致觉察", "清明分辨", "服务精神"], challenges: ["苛求完美", "控制焦虑"], advice: "信任生命天然的完整，不必事事修正，接纳当下的本来面目。" },
+    libra: { planet: "金星（和谐之镜）", personality: "你的人生如同一场追求平衡与美感的优雅之舞，渴望在关系与内心中搭建和平之桥。", strengths: ["公正视野", "外交智慧", "艺术优雅"], challenges: ["犹豫不决", "回避冲突"], advice: "果断抉择是一种自爱，不必为了迎合他人而委屈内在真实。" },
+    scorpio: { planet: "冥王星（蜕变守望者）", personality: "你不畏惧幽微与深渊，拥有在历练中蜕变重生的强大定力与洞察本质的深度。", strengths: ["蜕变魄力", "深沉忠诚", "高度专注"], challenges: ["执着心结", "防备猜疑"], advice: "让宽恕如清泉般流过心田，放下沉重执念，重获轻盈自由。" },
+    sagittarius: { planet: "木星（真理之箭）", personality: "你是永不停歇的真理求索者，向往辽阔远方、哲思智慧与心灵的自在飞翔。", strengths: ["豁达乐观", "哲学远见", "自由精神"], challenges: ["盲目冒进", "忽略当下细节"], advice: "最宏大的灵性冒险就在此时此地的呼吸里，踏实走好眼前每一步。" },
+    capricorn: { planet: "土星（时间大师）", personality: "你以坚毅与自律在时间的基石上稳步攀登，承担责任并构建长久稳固的成就。", strengths: ["沉稳自律", "责任担当", "坚韧不拔"], challenges: ["自我苛责", "过度紧绷"], advice: "允许自己偶尔柔软与歇息，柔水亦能温润坚石。" },
+    aquarius: { planet: "天王星（觉醒之光）", personality: "你是目光远大的革新者，敢于打破陈旧框限，追求心灵自由与超越小我的博爱。", strengths: ["独特视野", "人道关怀", "独立思考"], challenges: ["情感疏离", "刻意反叛"], advice: "在拥抱宏大理想的同时，也向身边具体的人敞开温柔的心门。" },
+    pisces: { planet: "海王星（宇宙之海）", personality: "你的灵魂如浩瀚海洋般慈悲而富有灵性，能敏锐感知无形之美，与万物温柔相连。", strengths: ["无私同理", "艺术灵感", "灵性联结"], challenges: ["逃避现实", "边界模糊"], advice: "建立温柔而清晰的心理边界，呵护自己珍贵的灵性敏感度。" },
+  };
+
+  if (l === "de" && deExtras[sign]) {
+    const d = deExtras[sign];
+    return {
+      sign,
+      signName: signNames[sign]?.de || sign,
+      element: elements[sign]?.de || "",
+      rulingPlanet: d.planet,
+      personality: d.personality,
+      strengths: d.strengths,
+      challenges: d.challenges,
+      advice: d.advice,
+      isFallback: true
+    };
+  }
+  if (l === "fr" && frExtras[sign]) {
+    const f = frExtras[sign];
+    return {
+      sign,
+      signName: signNames[sign]?.fr || sign,
+      element: elements[sign]?.fr || "",
+      rulingPlanet: f.planet,
+      personality: f.personality,
+      strengths: f.strengths,
+      challenges: f.challenges,
+      advice: f.advice,
+      isFallback: true
+    };
+  }
+  if (l === "zh" && zhExtras[sign]) {
+    const z = zhExtras[sign];
+    return {
+      sign,
+      signName: signNames[sign]?.zh || sign,
+      element: elements[sign]?.zh || "",
+      rulingPlanet: z.planet,
+      personality: z.personality,
+      strengths: z.strengths,
+      challenges: z.challenges,
+      advice: z.advice,
+      isFallback: true
+    };
+  }
 
   return {
     sign: sign,
@@ -2284,6 +2991,9 @@ const ANGELS_LIST = [
 function getProceduralAngelAdvice(angel: any, question: string, language: string) {
   const isEn = language === "en";
   const isPt = language === "pt";
+  const isDe = language === "de";
+  const isFr = language === "fr";
+  const isZh = language === "zh";
 
   let message = "";
   let affirmation = "";
@@ -2294,48 +3004,102 @@ function getProceduralAngelAdvice(angel: any, question: string, language: string
       ? "Archangel Michael stands by you, offering a shield of deep blue light. He reminds you that you possess the courage and strength to overcome any challenge currently on your mind. Fear is merely an illusion of separation."
       : isPt
       ? "O Arcanjo Miguel está ao seu lado, oferecendo um escudo de luz azul profunda. Ele lembra que você possui a coragem e a força para superar qualquer desafio em sua mente. O medo é apenas uma ilusão."
+      : isDe
+      ? "Erzengel Michael steht dir bei und umhüllt dich mit einem Schild aus tiefblauem Licht. Er erinnert dich daran, dass du den Mut und die innere Kraft besitzt, jede Sorge zu überwinden."
+      : isFr
+      ? "L'Archange Michel veille près de vous et déploie un bouclier de lumière bleu profond. Il vous rappelle que vous possédez le courage et la force intérieure pour traverser toute épreuve avec sérénité."
+      : isZh
+      ? "大天使米迦勒守护在您身旁，为您展开一道深邃蓝光的护盾。他温柔提醒您：您内在早已具足面对一切挑战的勇气与力量，恐惧只是暂时的幻象。"
       : "El Arcángel Miguel está a tu lado, ofreciéndote un escudo de luz azul profunda. Te recuerda que posees el coraje y la fuerza para superar cualquier desafío en tu mente. El miedo es solo una ilusión de separación; recupera hoy tu poder personal.";
     affirmation = isEn
       ? "I am protected, strong, and walking in my ultimate truth."
       : isPt
       ? "Estou protegido, sou forte e sigo na minha verdade suprema."
+      : isDe
+      ? "Ich bin beschützt, stark und gehe in meiner inneren Wahrheit."
+      : isFr
+      ? "Je suis protégé(e), fort(e) et j'avance dans ma vérité intérieure."
+      : isZh
+      ? "我被温柔守护着，内心坚定而有力，行走在真实之光中。"
       : "Estoy protegido, fuerte y camino en la verdad de mi alma.";
     practicalAction = isEn
       ? "Inhale deeply and visualize a circle of electric blue light guarding your energy."
       : isPt
       ? "Respire fundo e visualize um círculo de luz azul elétrica protegendo sua energia."
+      : isDe
+      ? "Atme tief ein und stelle dir einen schützenden Kreis aus klarem blauem Licht um dich herum vor."
+      : isFr
+      ? "Inspirez profondément et visualisez un cercle de lumière bleu saphir protégeant votre espace."
+      : isZh
+      ? "深吸一口气，观想一圈清澈明亮的蓝色光芒环绕并守护着您的能量场。"
       : "Inhala profundamente y visualiza un círculo de luz azul eléctrica protegiendo tu energía.";
   } else if (angel.key === "raphael") {
     message = isEn
       ? "Archangel Raphael pours green emerald light over your body and mind, nurturing your physical and emotional wellbeing. Allow yourself to rest and release any emotional burdens."
       : isPt
       ? "O Arcanjo Rafael derrama luz verde esmeralda sobre seu corpo e mente, nutrindo seu bem-estar físico e emocional. Permita-se descansar e liberar fardos."
+      : isDe
+      ? "Erzengel Raphael gießt smaragdgrünes Heilungslicht über deinen Körper und Geist. Erlaube dir Ruhe und lasse alte emotionale Lasten los."
+      : isFr
+      ? "L'Archange Raphaël répand une lumière vert émeraude apaisante sur votre corps et votre esprit. Autorisez-vous à vous reposer et à déposer vos fardeaux émotionnels."
+      : isZh
+      ? "大天使拉斐尔将翡翠般的疗愈绿光洒向您的身心，温柔滋养您的健康与情绪。请允许自己休息，放下不再需要背负的心结。"
       : "El Arcángel Rafael vierte luz verde esmeralda sobre tu cuerpo y mente, nutriendo tu bienestar físico y emocional. Permítete descansar y liberar cualquier carga emocional acumulada.";
     affirmation = isEn
       ? "Every cell of my body and thought of my mind is healing in harmony."
       : isPt
       ? "Cada célula do meu corpo e pensamento da minha mente se cura em harmonia."
+      : isDe
+      ? "Jede Zelle meines Körpers und jeder Gedanke findet in harmonische Heilung."
+      : isFr
+      ? "Chaque cellule de mon corps et chaque pensée s'apaisent dans une douce harmonie."
+      : isZh
+      ? "我身体的每一个细胞与脑海中的每一个念头，都在和谐中获得疗愈。"
       : "Cada célula de mi cuerpo y pensamiento de mi mente sana en armonía perfecta.";
     practicalAction = isEn
       ? "Take a glass of pure water, bless it with your hands, and drink it with mindfulness."
       : isPt
       ? "Beba um copo de água pura, abençoe-o com as mãos e beba-o com atenção plena."
+      : isDe
+      ? "Nimm ein Glas klares Wasser in beide Hände und trinke es langsam voller Achtsamkeit."
+      : isFr
+      ? "Prenez un verre d'eau pure entre vos mains avec gratitude et buvez-le en pleine conscience."
+      : isZh
+      ? "倒一杯清澈的温水，带着感恩静静捧在手中片刻，随后怀着正念慢慢饮下。"
       : "Toma un vaso de agua pura, bendícelo con tus manos y bébelo con atención plena.";
   } else {
     message = isEn
       ? `The ${angel.name} brings the energy of ${angel.virtue} to your life. Focus on this attribute to find the guidance you need for: "${question}". Everything is aligned in divine timing.`
       : isPt
       ? `O ${angel.name} traz a energia de ${angel.virtue} para a sua vida. Concentre-se nisso para obter orientação para: "${question}". Tudo está alinhado no tempo divino.`
+      : isDe
+      ? `Der ${angel.name} bringt dir heute neue Klarheit und inneren Frieden zu deiner Frage „${question}“. Alles entfaltet sich zur rechten Zeit.`
+      : isFr
+      ? `Ce messager de lumière vous apporte paix, clarté et douceur pour éclairer votre question « ${question} ». Tout s'harmonise au moment juste.`
+      : isZh
+      ? `光明天使为您带来纯净的祝福与力量，温柔回应您关于「${question}」的祈问。一切都在最恰当的时机和谐展开。`
       : `El ${angel.name} trae la energía de ${angel.virtue} a tu vida. Concéntrate en este atributo para hallar la guía que requieres sobre: "${question}". Todo está perfectamente alineado en el tiempo sagrado de tu alma.`;
     affirmation = isEn
       ? `I align with the flow of ${angel.virtue} in my life.`
       : isPt
       ? `Eu me alinho com o fluxo de ${angel.virtue} na minha vida.`
+      : isDe
+      ? "Ich öffne mein Herz für inneren Frieden, Klarheit und Vertrauen."
+      : isFr
+      ? "Je m'aligne avec la paix, la lumière et la sérénité dans ma vie."
+      : isZh
+      ? "我与内在的光明、平和与神圣指引同频共振。"
       : `Me alineo con el flujo infinito de ${angel.virtue} en mi vida diaria.`;
     practicalAction = isEn
       ? "Close your eyes for 2 minutes and focus your attention entirely on your breathing, inviting peace."
       : isPt
       ? "Feche os olhos por 2 minutos e foque na sua respiração, convidando a paz."
+      : isDe
+      ? "Schließe für 2 Minuten die Augen und richte deine ganze Aufmerksamkeit ruhig auf deinen Atem."
+      : isFr
+      ? "Fermez les yeux pendant 2 minutes et portez toute votre attention sur votre respiration."
+      : isZh
+      ? "闭上双眼静坐 2 分钟，将全部注意力温柔放在一呼一吸之间，迎接宁静。"
       : "Cierra los ojos por 2 minutos y enfoca tu atención enteramente en tu respiración, invitando la calma.";
   }
 
@@ -2406,6 +3170,8 @@ function getProceduralAkashicRecord(name: string, birthdate: string, question: s
   const isEn = lang === "en";
   const isPt = lang === "pt";
   const isDe = lang === "de";
+  const isFr = lang === "fr";
+  const isZh = lang === "zh";
 
   if (isEn) {
     return {
@@ -2440,6 +3206,28 @@ function getProceduralAkashicRecord(name: string, birthdate: string, question: s
       advice: "Lass alle Erwartungen los, atme tief in dein Herzzentrum und sprich deine Wahrheit mit Mitgefühl aus.",
       mantra: "ICH BIN das Licht, das alle Dunkelheit erhellt."
     };
+  } else if (isFr) {
+    return {
+      vibration: "528Hz - Fréquence de Transformation de l'Âme",
+      akashicKey: "Portail du Souvenir Divin",
+      soulOrigin: "Famille d'Âmes Empathiques d'Andromède",
+      pastLifeLesson: "Apprendre à équilibrer votre autonomie intérieure et des relations aimantes, en dépassant d'anciennes dépendances.",
+      presentBlockage: "Une crainte inconsciente de révéler votre plein potentiel spirituel par peur du jugement.",
+      futurePotential: "Rayonner votre voix authentique et créer des espaces de paix à haute fréquence.",
+      advice: "Relâchez toute attente, respirez profondément dans le centre du cœur et exprimez votre vérité avec compassion.",
+      mantra: "JE SUIS la lumière qui éclaire chaque ombre en moi et autour de moi."
+    };
+  } else if (isZh) {
+    return {
+      vibration: "528Hz - 灵魂蜕变频率",
+      akashicKey: "神圣记忆之门",
+      soulOrigin: "仙女座共情灵魂群落",
+      pastLifeLesson: "学习在个人独立自主与深厚爱的关系之间取得平衡，超越过往的依赖模式。",
+      presentBlockage: "潜意识里因担忧被误解或排斥，而对展现真实灵性潜能存有顾虑。",
+      futurePotential: "舒展您真实的声音，在现实中建立高频率的宁静庇护空间。",
+      advice: "放下对结果的执着期待，将呼吸深沉地送入心轮，以慈悲之心表达内在真实。",
+      mantra: "我是照亮内外一切迷雾的清澈之光。"
+    };
   } else {
     return {
       vibration: "528Hz - Frecuencia de la Transformación del Ser",
@@ -2458,6 +3246,8 @@ function getProceduralDreamInterpretation(description: string, mood: string, lan
   const isEn = lang === "en";
   const isPt = lang === "pt";
   const isDe = lang === "de";
+  const isFr = lang === "fr";
+  const isZh = lang === "zh";
 
   if (isEn) {
     return {
@@ -2492,6 +3282,28 @@ function getProceduralDreamInterpretation(description: string, mood: string, lan
       message: "Dein Unterbewusstsein rät dir, mit dem Fluss des Lebens zu schwimmen.",
       advice: "Nimm dir nach dem Aufwachen ein paar Minuten Zeit, um in der Stille deine Träume aufzuschreiben."
     };
+  } else if (isFr) {
+    return {
+      symbols: [
+        { name: "Eau Profonde", meaning: "Représente l'immensité de votre inconscient et les courants émotionnels enfouis." },
+        { name: "Lumière Mystique", meaning: "Symbole d'éveil de la conscience et de guidance intérieure de votre Moi Supérieur." }
+      ],
+      psychologicalMeaning: "Votre psyché intègre des émotions encore vives et vous invite à écouter vos besoins profonds.",
+      mysticalMeaning: "Vous franchissez un seuil énergétique ; votre esprit se prépare à une transition vibratoire importante.",
+      message: "Votre subconscient vous invite à accompagner le changement avec souplesse plutôt que d'y résister.",
+      advice: "Prenez quelques minutes au réveil pour méditer en silence et noter les images marquantes du rêve."
+    };
+  } else if (isZh) {
+    return {
+      symbols: [
+        { name: "深邃水域", meaning: "象征潜意识的辽阔深处以及内心深藏的情感暗流。" },
+        { name: "神秘微光", meaning: "代表意识的觉醒以及来自高我的内在灵性指引。" }
+      ],
+      psychologicalMeaning: "您的心灵正在整合尚未完全表达的情绪，提醒您温柔关照自己真实的情感需求。",
+      mysticalMeaning: "您正跨越一道能量门槛，内在精神准备迎来一次重要的频率跃迁。",
+      message: "潜意识正提示您顺应生命的变化而流动，而非执着抗拒。",
+      advice: "清晨醒来后留出几分钟静坐，记录梦境留下的画面与情绪感受。"
+    };
   } else {
     return {
       symbols: [
@@ -2510,6 +3322,8 @@ function getProceduralAstralTravel(intent: string, lang: string) {
   const isEn = lang === "en";
   const isPt = lang === "pt";
   const isDe = lang === "de";
+  const isFr = lang === "fr";
+  const isZh = lang === "zh";
 
   if (isEn) {
     return {
@@ -2537,6 +3351,24 @@ function getProceduralAstralTravel(intent: string, lang: string) {
       guidedJourney: "Spüre, wie dein physischer Körper schwer wird. Atme aus und stelle dir vor, wie dein Bewusstsein wie ein sanfter Nebel über deine Stirn aufsteigt. Du schwebst mühelos und blickst auf deinen Körper hinab. Ein Lichtstrahl lädt dich auf eine weise Reise ein...",
       planarDestination: "Höhere Astralebene - Tempel der Weisheit",
       guardiansMessage: "Fürchte dich nicht vor dem Übergang; deine silberne Schnur ist ewig. Reise mit reinem Herzen."
+    };
+  } else if (isFr) {
+    return {
+      frequency: "963Hz - Résonance du Portail Divin",
+      vibrationalAnchor: "Un cristal indigo rayonnant depuis votre troisième œil.",
+      astralSafetyMantra: "Je suis lumière, je suis en sécurité, je reviens dans mon corps en pleine paix.",
+      guidedJourney: "Sentez votre corps physique devenir lourd, tiède et paisible. À l'expiration, imaginez votre conscience s'élever telle une brume argentée au-dessus de votre front. Un rayon blanc-violet s'ouvre devant vous, vous invitant vers un sanctuaire de sagesse...",
+      planarDestination: "Plan Astral Supérieur - Sanctuaires de Lumière",
+      guardiansMessage: "Ne craignez pas la transition ; votre fil de lumière est éternel. Voyagez avec amour et curiosité sereine."
+    };
+  } else if (isZh) {
+    return {
+      frequency: "963Hz - 神圣门户共振频率",
+      vibrationalAnchor: "一枚在你眉心轮散发光芒的璀璨靛蓝水晶。",
+      astralSafetyMantra: "我是光，我安全无虞，我将带着清晰的记忆与安宁回到身体。",
+      guidedJourney: "感受你的肉身变得沉稳、温暖而彻底放松。伴随深长的呼气，观想你的意识化作一缕轻柔的银白色薄雾从眉心缓缓升起。你轻盈地漂浮在宁静之中，一道白紫色的光束在前方展开，引领你前往光之智慧圣殿……",
+      planarDestination: "高维星光界 - 光之智慧殿堂",
+      guardiansMessage: "无需畏惧这份轻盈的抽离，你的银线永恒稳固。怀着爱与纯净的好奇心去探索吧。"
     };
   } else {
     return {
