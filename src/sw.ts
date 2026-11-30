@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { CacheFirst, StaleWhileRevalidate } from "workbox-strategies";
+import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
 import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { handleOfflineApiRequest } from "./utils/offlineReadings";
@@ -11,7 +11,9 @@ declare let self: ServiceWorkerGlobalScope & {
 };
 
 const READINGS_CACHE = "zen-readings-cache-v1";
-const SHELL_CACHE = "zen-app-shell-v1";
+const SHELL_CACHE = "zen-app-shell-v2";
+const ASSETS_CACHE = "zen-static-assets-v2";
+const MEDIA_CACHE = "zen-media-assets-v2";
 
 const DETERMINISTIC_READING_ROUTES = new Set([
   "/api/articles/expand",
@@ -33,7 +35,16 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  const validCaches = new Set([READINGS_CACHE, SHELL_CACHE, ASSETS_CACHE, MEDIA_CACHE, "google-fonts-cache", "gstatic-fonts-cache"]);
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => !key.startsWith("workbox-precache") && !validCaches.has(key))
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("message", (event) => {
@@ -86,16 +97,32 @@ registerRoute(
   }
 );
 
-// Cache scripts, styles, icons, audio, and dev/prod module assets for offline use
+// Use NetworkFirst for scripts, styles, and manifests so updates appear immediately when online
 registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
     !url.pathname.startsWith("/api/") &&
-    ["script", "style", "font", "image", "audio", "manifest"].includes(request.destination),
-  new StaleWhileRevalidate({
-    cacheName: "zen-static-assets-v1",
+    ["script", "style", "manifest"].includes(request.destination),
+  new NetworkFirst({
+    cacheName: ASSETS_CACHE,
+    networkTimeoutSeconds: 4,
     plugins: [
       new ExpirationPlugin({ maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 }),
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+    ],
+  })
+);
+
+// Cache fonts, images, and audio with StaleWhileRevalidate for fast playback and offline support
+registerRoute(
+  ({ request, url }) =>
+    url.origin === self.location.origin &&
+    !url.pathname.startsWith("/api/") &&
+    ["font", "image", "audio"].includes(request.destination),
+  new StaleWhileRevalidate({
+    cacheName: MEDIA_CACHE,
+    plugins: [
+      new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 }),
       new CacheableResponsePlugin({ statuses: [0, 200] }),
     ],
   })

@@ -16,6 +16,7 @@ if ('serviceWorker' in navigator) {
     },
     onRegisteredSW(_swUrl, registration) {
       if (registration) {
+        registration.update().catch(() => {});
         // Periodically check for Service Worker updates
         setInterval(() => {
           registration.update().catch(() => {});
