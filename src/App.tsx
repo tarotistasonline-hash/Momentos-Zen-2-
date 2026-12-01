@@ -39,7 +39,6 @@ import { DICTIONARY, MINDFULNESS_ARTICLES_LOCALIZED, VOICE_SCRIPTS, type AppLang
 import { MEDITATION_PACKS, PACK_LABELS } from "./meditationPacks";
 import { TwinkleText } from "./components/TwinkleText";
 import { AstrologyTab } from "./components/AstrologyTab";
-import { MetricsTab } from "./components/MetricsTab";
 import { DailyJournal } from "./components/DailyJournal";
 import { AkashicRecords } from "./components/AkashicRecords";
 import { DreamInterpretation } from "./components/DreamInterpretation";
@@ -861,53 +860,84 @@ export default function App() {
       .catch(() => {});
 
     // Increment and fetch visits count from server (skipping count if owner excluded)
-    fetch("/api/visits/increment", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-zen-session-id": sessionIdRef.current,
-        "x-zen-exclude-self": String(excludeSelf),
-      },
-      body: JSON.stringify({
-        sessionId: sessionIdRef.current,
-        excludeSelf,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data) {
-          if (typeof data.count === "number") {
-            setVisitorCount(data.count);
-          }
-          if (typeof data.online === "number") {
-            setOnlineCount(data.online);
-          }
-        }
+    const incrementController = new AbortController();
+    if (typeof navigator === "undefined" || navigator.onLine !== false) {
+      fetch("/api/visits/increment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-zen-session-id": sessionIdRef.current,
+          "x-zen-exclude-self": String(excludeSelf),
+        },
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
+          excludeSelf,
+        }),
+        signal: incrementController.signal,
       })
-      .catch((err) => console.error("Failed to increment visits:", err));
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) {
+            if (typeof data.count === "number") {
+              setVisitorCount(data.count);
+            }
+            if (typeof data.online === "number") {
+              setOnlineCount(data.online);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      incrementController.abort();
+    };
   }, []);
+
+  const hasMountedVisitsPollRef = useRef(false);
 
   // Poll visits and real online visitors every 20 seconds, and leave cleanly on tab close
   useEffect(() => {
+    let activeController: AbortController | null = null;
+
     const fetchCounts = () => {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+
       fetch(`/api/visits?sessionId=${encodeURIComponent(sessionIdRef.current)}&excludeSelf=${excludeSelf}`, {
         headers: {
           "x-zen-session-id": sessionIdRef.current,
           "x-zen-exclude-self": String(excludeSelf),
         },
+        signal: controller.signal,
       })
-        .then((res) => res.json())
+        .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data) {
             if (typeof data.count === "number") setVisitorCount(data.count);
             if (typeof data.online === "number") setOnlineCount(data.online);
           }
         })
-        .catch((err) => console.error("Failed to fetch visits/online:", err));
+        .catch(() => {});
     };
 
-    fetchCounts();
+    if (hasMountedVisitsPollRef.current) {
+      fetchCounts();
+    } else {
+      hasMountedVisitsPollRef.current = true;
+    }
+
     const interval = setInterval(fetchCounts, 20000);
+
+    const handleVisibilityOrOnline = () => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        fetchCounts();
+      }
+    };
 
     const handlePageLeave = () => {
       if (navigator.sendBeacon) {
@@ -919,9 +949,14 @@ export default function App() {
       }
     };
 
+    window.addEventListener("online", handleVisibilityOrOnline);
+    document.addEventListener("visibilitychange", handleVisibilityOrOnline);
     window.addEventListener("pagehide", handlePageLeave);
     return () => {
+      activeController?.abort();
       clearInterval(interval);
+      window.removeEventListener("online", handleVisibilityOrOnline);
+      document.removeEventListener("visibilitychange", handleVisibilityOrOnline);
       window.removeEventListener("pagehide", handlePageLeave);
     };
   }, [excludeSelf]);
@@ -3188,8 +3223,9 @@ export default function App() {
 
         </div>
 
-        {/* Navigation Tabs - Arranged in EXACTLY two lines with a grid layout for elegant visibility without scrolling */}
-        <nav className="grid grid-cols-4 sm:grid-cols-6 gap-1 sm:gap-1.5 bg-slate-950/85 p-1 rounded-xl border border-slate-900 shadow-2xl w-full max-w-4xl mx-auto">
+        {/* Navigation Tabs - 2 balanced rows of 5 on desktop with proportional widths so every full title reads cleanly */}
+        <nav className="grid grid-cols-2 sm:flex sm:flex-col gap-1 sm:gap-1.5 bg-slate-950/85 p-1 sm:p-1.5 rounded-xl border border-slate-900 shadow-2xl w-full max-w-5xl mx-auto">
+          <div className="contents sm:flex sm:gap-1.5">
             <button
               onClick={() => {
                 setActiveTab("inicio");
@@ -3203,7 +3239,7 @@ export default function App() {
                   }
                 }, 100);
               }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-1 px-2 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "inicio"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3216,7 +3252,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab("tarot"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-1 px-2 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "tarot"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3229,7 +3265,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab("runas"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-1 px-2 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "runas"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3242,7 +3278,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab("cabal"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-1 px-2 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "cabal"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3255,7 +3291,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { setActiveTab("numerologia"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-1 px-2 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "numerologia"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3266,22 +3302,11 @@ export default function App() {
                 glowColor={activeTab === "numerologia" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
-            <button
-              onClick={() => { setActiveTab("astrology"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
-                activeTab === "astrology"
-                  ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
-                  : "border border-transparent text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              <TwinkleText
-                text={dict.tabAstrology}
-                glowColor={activeTab === "astrology" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
-              />
-            </button>
+          </div>
+          <div className="contents sm:flex sm:gap-1.5">
             <button
               onClick={() => { setActiveTab("biblioteca"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-auto px-2.5 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "biblioteca"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3293,21 +3318,8 @@ export default function App() {
               />
             </button>
             <button
-              onClick={() => { setActiveTab("metrics"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
-                activeTab === "metrics"
-                  ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
-                  : "border border-transparent text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              <TwinkleText
-                text={language === "en" ? "Metrics" : language === "de" ? "Metriken" : language === "pt" ? "Métricas" : language === "fr" ? "Métriques" : language === "zh" ? "指标" : "Métricas"}
-                glowColor={activeTab === "metrics" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
-              />
-            </button>
-            <button
               onClick={() => { setActiveTab("akashic"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-auto px-2.5 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "akashic"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3319,21 +3331,8 @@ export default function App() {
               />
             </button>
             <button
-              onClick={() => { setActiveTab("dreams"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
-                activeTab === "dreams"
-                  ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
-                  : "border border-transparent text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              <TwinkleText
-                text={language === "en" ? "Dream Interpretation" : language === "pt" ? "Int. de Sonhos" : language === "de" ? "Traumdeutung" : language === "fr" ? "Int. des Rêves" : language === "zh" ? "解梦" : "Interpretación Sueños"}
-                glowColor={activeTab === "dreams" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
-              />
-            </button>
-            <button
               onClick={() => { setActiveTab("astral"); setExpandedArticle(null); }}
-              className={`px-1 py-2 sm:py-2.5 rounded-lg font-serif text-[10.5px] sm:text-[13px] md:text-[14px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+              className={`sm:flex-auto px-2.5 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
                 activeTab === "astral"
                   ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
                   : "border border-transparent text-slate-400 hover:text-slate-200"
@@ -3344,6 +3343,33 @@ export default function App() {
                 glowColor={activeTab === "astral" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
               />
             </button>
+            <button
+              onClick={() => { setActiveTab("astrology"); setExpandedArticle(null); }}
+              className={`sm:flex-auto px-2.5 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+                activeTab === "astrology"
+                  ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
+                  : "border border-transparent text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <TwinkleText
+                text={dict.tabAstrology}
+                glowColor={activeTab === "astrology" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
+              />
+            </button>
+            <button
+              onClick={() => { setActiveTab("dreams"); setExpandedArticle(null); }}
+              className={`sm:flex-auto px-2.5 py-2 sm:py-2.5 rounded-lg font-serif text-[11px] sm:text-[13px] md:text-[13.5px] font-black uppercase tracking-normal transition-all duration-300 relative overflow-hidden flex items-center justify-center min-w-0 text-center select-none ${
+                activeTab === "dreams"
+                  ? "bg-emerald-950/45 border border-amber-500/35 text-amber-300 shadow-lg shadow-amber-950/45"
+                  : "border border-transparent text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <TwinkleText
+                text={language === "en" ? "Dream Interpretation" : language === "pt" ? "Interpretação de Sonhos" : language === "de" ? "Traumdeutung" : language === "fr" ? "Interprétation des Rêves" : language === "zh" ? "解梦" : "Interpretación de Sueños"}
+                glowColor={activeTab === "dreams" ? "rgba(251, 191, 36, 0.75)" : "rgba(16, 185, 129, 0.15)"}
+              />
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -6773,11 +6799,6 @@ export default function App() {
         {/* TAB: ASTROLOGY (DAILY TRANSITS & ZODIAC PROFILE) */}
         {activeTab === "astrology" && (
           <AstrologyTab language={language} />
-        )}
-
-        {/* TAB: TELEMETRY & METRICS DASHBOARD */}
-        {activeTab === "metrics" && (
-          <MetricsTab language={language} />
         )}
 
         {/* TAB: REGISTROS AKASHICOS */}

@@ -136,7 +136,11 @@ function buildReadingCacheKey(pathname: string, body: any): string {
 // Intercept API calls (POST & GET) to cache live readings and provide full offline reading texts
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || !url.pathname.startsWith("/api/")) {
+  if (
+    url.origin !== self.location.origin ||
+    !url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/api/visits")
+  ) {
     return;
   }
 
